@@ -126,10 +126,10 @@ export function ThreeCakeCanvas({
 
   const sizeClass =
     size === "card"
-      ? "h-[200px] w-[200px] sm:h-[220px] sm:w-[220px]"
+      ? "aspect-square w-full max-w-[184px] overflow-hidden"
       : size === "md"
-      ? "h-[304px] w-[304px] sm:h-[400px] sm:w-[400px]"
-      : "h-[330px] w-[330px] sm:h-[460px] sm:w-[460px]";
+      ? "aspect-square w-full max-w-[350px] overflow-hidden"
+      : "aspect-square w-full max-w-[420px] overflow-hidden";
 
   useEffect(() => {
     const host = hostRef.current;
@@ -147,17 +147,25 @@ export function ThreeCakeCanvas({
       return;
     }
 
-    const width = host.clientWidth || 340;
-    const height = host.clientHeight || 340;
+    const width = Math.max(host.clientWidth, 140);
+    const height = Math.max(host.clientHeight, 140);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-    camera.position.set(0, 3.1, 6.2);
-    camera.lookAt(0, 0.7, 0);
+    if (size === "card") {
+      camera.position.set(0, 2.35, 5.95);
+      camera.lookAt(0, 0.24, 0);
+    } else {
+      camera.position.set(0, 2.85, 6.25);
+      camera.lookAt(0, 0.58, 0);
+    }
 
     // Lighting
     const ambient = new THREE.AmbientLight(0xfff8ef, lit ? 0.65 : 1.15);
@@ -473,13 +481,19 @@ export function ThreeCakeCanvas({
       const h = host.clientHeight || height;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     };
     window.addEventListener("resize", onResize);
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => onResize())
+        : null;
+    ro?.observe(host);
 
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
+      ro?.disconnect();
       if (interactive) {
         canvasEl.removeEventListener("pointerdown", onPointerDown);
         canvasEl.removeEventListener("pointermove", onPointerMove);

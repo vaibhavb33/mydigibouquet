@@ -332,8 +332,9 @@ function VirtualCakeStudioInner({
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-            {VIRTUAL_CAKES.map((cake) => {
+            {VIRTUAL_CAKES.map((cake, index) => {
               const selected = draft.cakeId === cake.id;
+              const isLastMobileOdd = index === VIRTUAL_CAKES.length - 1;
               return (
                 <button
                   key={cake.id}
@@ -342,25 +343,36 @@ function VirtualCakeStudioInner({
                   onClick={() =>
                     updateDraft((prev) => ({ ...prev, cakeId: cake.id }))
                   }
-                  className={`flex flex-col items-center rounded-2xl p-3 text-center transition sm:p-4 ${
+                  className={`flex min-w-0 flex-col items-center justify-between overflow-hidden rounded-2xl p-3 text-center transition sm:p-4 ${
+                    isLastMobileOdd
+                      ? "col-span-2 mx-auto w-[calc(50%-0.375rem)] sm:col-span-1 sm:w-full"
+                      : ""
+                  } ${
                     selected
                       ? "bg-[#e8eddf] ring-1 ring-[#5f6f5955] shadow-xs"
                       : "border border-[#4a3629]/10 bg-[#fffcf6] hover:border-[#467444]/40"
                   }`}
                 >
-                  <ThreeCakeCanvas
-                    cakeId={cake.id}
-                    interactive={false}
-                    size="card"
-                  />
-                  <span className="mt-2 font-display text-xl font-semibold text-[#1f1a17]">
-                    {cake.name}
-                  </span>
-                  {selected && (
-                    <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#467444]">
+                  <div className="flex w-full items-center justify-center">
+                    <ThreeCakeCanvas
+                      cakeId={cake.id}
+                      interactive={false}
+                      size="card"
+                    />
+                  </div>
+                  <div className="mt-2 flex min-h-[44px] flex-col items-center justify-start">
+                    <span className="font-display text-lg leading-tight font-semibold text-[#1f1a17] sm:text-xl">
+                      {cake.name}
+                    </span>
+                    <span
+                      className={`mt-1 text-[10px] font-bold uppercase tracking-[0.18em] ${
+                        selected ? "text-[#467444]" : "opacity-0"
+                      }`}
+                      aria-hidden={!selected}
+                    >
                       Selected
                     </span>
-                  )}
+                  </div>
                 </button>
               );
             })}
@@ -393,7 +405,7 @@ function VirtualCakeStudioInner({
 
           <div className="grid items-center gap-6 lg:grid-cols-12">
             {/* Live 3D Cake Preview */}
-            <div className="flex flex-col items-center rounded-3xl bg-[#f7f4ec] p-4 lg:col-span-6">
+            <div className="flex min-w-0 flex-col items-center overflow-hidden rounded-3xl bg-[#f7f4ec] p-4 sm:p-6 lg:col-span-6">
               <ThreeCakeCanvas
                 cakeId={activeCakeId}
                 candleType={draft.candleType}
@@ -403,7 +415,7 @@ function VirtualCakeStudioInner({
                 candleDigits={draft.candleDigits}
                 size="md"
               />
-              <p className="mt-1 text-xs text-[#4a3629]/70">
+              <p className="mt-2 text-xs text-[#4a3629]/70">
                 {activeCake.name} &middot; Drag cake to rotate
               </p>
             </div>

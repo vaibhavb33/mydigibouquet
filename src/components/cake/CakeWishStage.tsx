@@ -121,9 +121,9 @@ export function CakeWishStage({
       )}
 
       {/* Make a wish / Wish again Magic Star Wand */}
-      <div className="relative z-10 flex items-center justify-between px-2">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-1 sm:px-2">
         <p
-          className={`text-[11px] font-bold uppercase tracking-[0.2em] ${
+          className={`text-[11px] font-bold uppercase tracking-[0.18em] ${
             phase === "idle" ? "text-[#6d8164]" : "text-[#fde68a]"
           }`}
         >
