@@ -56,12 +56,17 @@ export function BouquetCanvas({
 
   const sizeClass =
     size === "sm"
-      ? "h-[240px] w-[220px]"
+      ? "h-[230px] w-[210px]"
       : size === "md"
-      ? "h-[320px] w-[300px]"
-      : "h-[380px] w-[340px] sm:h-[430px] sm:w-[390px]";
+      ? "h-[280px] w-[260px] sm:h-[320px] sm:w-[300px]"
+      : "h-[310px] w-[280px] sm:h-[420px] sm:w-[380px]";
 
-  const flowerSizePx = size === "sm" ? 72 : size === "md" ? 96 : 114;
+  const flowerSizeClass =
+    size === "sm"
+      ? "h-[68px] w-[68px]"
+      : size === "md"
+      ? "h-[82px] w-[82px] sm:h-[96px] sm:w-[96px]"
+      : "h-[84px] w-[84px] sm:h-[114px] sm:w-[114px]";
 
   return (
     <div
@@ -119,10 +124,8 @@ export function BouquetCanvas({
                 transform: `translate(-50%, -50%) rotate(${
                   slot.rotate + jitterRotate
                 }deg) scale(${slot.scale})`,
-                width: `${flowerSizePx}px`,
-                height: `${flowerSizePx}px`,
               }}
-              className="absolute transition-all duration-300 ease-out"
+              className={`absolute transition-all duration-300 ease-out ${flowerSizeClass}`}
             >
               <Image
                 src={src}

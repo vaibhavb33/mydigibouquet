@@ -42,11 +42,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   if (isStudioRoute) {
     return (
       <div className="min-h-screen flex flex-col bg-[#edede9]">
-        <header className="border-b border-[#4a3629]/10 bg-[#e6e1d8]/80 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-30 border-b border-[#4a3629]/10 bg-[#e6e1d8]/95 backdrop-blur-md">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 group"
+              className="inline-flex items-center gap-2 group min-w-0"
               aria-label="Digital Bouquet Home"
             >
               <Image
@@ -54,23 +54,23 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 alt="Digital Bouquet logo"
                 width={38}
                 height={38}
-                className="h-9 w-9 object-contain transition-transform group-hover:scale-105"
+                className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 sm:h-9 sm:w-9"
                 priority
               />
-              <span className="font-script text-2xl text-[#467444]">
+              <span className="font-script text-xl text-[#467444] whitespace-nowrap sm:text-2xl">
                 Digital Bouquet
               </span>
             </Link>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 href="/gallery"
-                className="rounded-full border border-[#4a3629]/20 bg-[#fffaf2] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#3a2a1a] transition hover:border-[#467444] hover:text-[#467444]"
+                className="inline-flex min-h-[36px] items-center rounded-full border border-[#4a3629]/20 bg-[#fffaf2] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3a2a1a] transition hover:border-[#467444] hover:text-[#467444] sm:px-3.5 sm:text-[11px]"
               >
                 Gallery
               </Link>
               <Link
                 href="/"
-                className="rounded-full border border-[#4a3629]/20 bg-[#fffaf2] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#3a2a1a] transition hover:border-[#467444] hover:text-[#467444]"
+                className="inline-flex min-h-[36px] items-center rounded-full border border-[#4a3629]/20 bg-[#fffaf2] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3a2a1a] transition hover:border-[#467444] hover:text-[#467444] sm:px-3.5 sm:text-[11px]"
               >
                 Home
               </Link>
@@ -139,7 +139,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#4a3629]/20 bg-[#fffaf2] text-[#3a2a1a] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#4a3629]/20 bg-[#fffaf2] text-[#3a2a1a] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -148,19 +148,29 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {mobileOpen && (
           <nav
             aria-label="Mobile Navigation"
-            className="border-t border-[#4a3629]/12 bg-[#fffaf2] px-4 py-4 lg:hidden"
+            className="border-t border-[#4a3629]/12 bg-[#fffaf2] px-4 py-4 shadow-lg lg:hidden"
           >
-            <div className="flex flex-col gap-2">
-              {NAV_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl px-3.5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3a2a1a] hover:bg-[#edede9]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <div className="flex flex-col gap-1.5">
+              {NAV_LINKS.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition ${
+                      active
+                        ? "bg-[#467444] text-white"
+                        : "text-[#3a2a1a] hover:bg-[#edede9]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
               <Link
                 href="/create"
                 onClick={() => setMobileOpen(false)}

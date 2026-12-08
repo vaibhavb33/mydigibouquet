@@ -4,12 +4,17 @@ import type { StudioMode } from "@/data/bouquet-data";
 
 export type StudioStepKey = "flowers" | "greenery" | "bouquet" | "card" | "share";
 
-const STEPS: { key: StudioStepKey; label: string; number: number }[] = [
-  { key: "flowers", label: "Pick Flowers", number: 1 },
-  { key: "greenery", label: "Choose Greenery", number: 2 },
-  { key: "bouquet", label: "Bouquet", number: 3 },
-  { key: "card", label: "Card", number: 4 },
-  { key: "share", label: "Share", number: 5 },
+const STEPS: {
+  key: StudioStepKey;
+  label: string;
+  shortLabel: string;
+  number: number;
+}[] = [
+  { key: "flowers", label: "Pick Flowers", shortLabel: "Flowers", number: 1 },
+  { key: "greenery", label: "Choose Greenery", shortLabel: "Foliage", number: 2 },
+  { key: "bouquet", label: "Bouquet", shortLabel: "Shape", number: 3 },
+  { key: "card", label: "Card", shortLabel: "Card", number: 4 },
+  { key: "share", label: "Share", shortLabel: "Share", number: 5 },
 ];
 
 export function StudioStepper({
@@ -24,7 +29,7 @@ export function StudioStepper({
   const activeIdx = STEPS.findIndex((s) => s.key === currentStep);
 
   return (
-    <nav aria-label="Bouquet Creation Steps" className="mx-auto max-w-2xl px-2 py-6">
+    <nav aria-label="Bouquet Creation Steps" className="mx-auto max-w-2xl px-1 py-4 sm:px-2 sm:py-6">
       <ol className="flex items-center justify-between gap-1 sm:gap-2">
         {STEPS.map((step, idx) => {
           const isCompleted = idx < activeIdx;
@@ -45,14 +50,15 @@ export function StudioStepper({
             : "text-[#9fb39d] font-medium";
 
           const content = (
-            <div className="flex flex-col items-center gap-1.5 text-center">
+            <div className="flex flex-col items-center gap-1 text-center">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition ${circleClass}`}
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition sm:h-8 sm:w-8 sm:text-xs ${circleClass}`}
               >
-                {isCompleted ? <Check className="h-4 w-4" aria-hidden="true" /> : step.number}
+                {isCompleted ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" /> : step.number}
               </span>
-              <span className={`text-[10px] uppercase tracking-[0.14em] sm:text-[11px] ${labelClass}`}>
-                {step.label}
+              <span className={`text-[9px] uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.14em] ${labelClass}`}>
+                <span className="sm:hidden">{step.shortLabel}</span>
+                <span className="hidden sm:inline">{step.label}</span>
               </span>
             </div>
           );

@@ -29,7 +29,7 @@ export function GalleryFilterGrid({ styles }: { styles: GalleryStyle[] }) {
       <div
         role="tablist"
         aria-label="Filter bouquet gallery by mood"
-        className="flex flex-wrap justify-center gap-2"
+        className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
       >
         {CATEGORIES.map((category) => {
           const active = activeCategory === category;
@@ -40,7 +40,7 @@ export function GalleryFilterGrid({ styles }: { styles: GalleryStyle[] }) {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveCategory(category)}
-              className={`rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition ${
+              className={`shrink-0 rounded-full px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] transition ${
                 active
                   ? "bg-[#467444] text-white shadow-xs"
                   : "border border-[#4a3629]/15 bg-[#fffaf2] text-[#3a2a1a] hover:border-[#467444] hover:text-[#467444]"

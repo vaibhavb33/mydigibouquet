@@ -13,11 +13,11 @@ import { MusicPlayer } from "@/components/MusicPlayer";
 type CakeStep = 1 | 2 | 3 | 4 | 5;
 
 const CAKE_STEPS = [
-  { step: 1 as CakeStep, label: "Choose Cake" },
-  { step: 2 as CakeStep, label: "Candles" },
-  { step: 3 as CakeStep, label: "Preview" },
-  { step: 4 as CakeStep, label: "Card" },
-  { step: 5 as CakeStep, label: "Share" },
+  { step: 1 as CakeStep, label: "Choose Cake", shortLabel: "Cake" },
+  { step: 2 as CakeStep, label: "Candles", shortLabel: "Candles" },
+  { step: 3 as CakeStep, label: "Preview", shortLabel: "Preview" },
+  { step: 4 as CakeStep, label: "Card", shortLabel: "Card" },
+  { step: 5 as CakeStep, label: "Share", shortLabel: "Share" },
 ];
 
 export function VirtualCakeStudio() {
@@ -82,9 +82,9 @@ export function VirtualCakeStudio() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-5xl px-3 pb-12 sm:px-6 sm:pb-16">
       {/* 5-step Cake Stepper */}
-      <nav aria-label="Virtual Cake Steps" className="mx-auto max-w-2xl px-2 py-6">
+      <nav aria-label="Virtual Cake Steps" className="mx-auto max-w-2xl px-1 py-4 sm:px-2 sm:py-6">
         <ol className="flex items-center justify-between gap-1 sm:gap-2">
           {CAKE_STEPS.map((s, idx) => {
             const active = s.step === step;
@@ -94,10 +94,10 @@ export function VirtualCakeStudio() {
                 <button
                   type="button"
                   onClick={() => setStep(s.step)}
-                  className="flex flex-1 flex-col items-center gap-1.5 text-center"
+                  className="flex flex-1 flex-col items-center gap-1 text-center"
                 >
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold sm:h-8 sm:w-8 sm:text-xs ${
                       active
                         ? "bg-[#467444] text-white ring-4 ring-[#467444]/15"
                         : done
@@ -105,20 +105,21 @@ export function VirtualCakeStudio() {
                         : "bg-[#c2d5bf] text-[#567653]"
                     }`}
                   >
-                    {done ? <Check className="h-4 w-4" aria-hidden="true" /> : s.step}
+                    {done ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" /> : s.step}
                   </span>
                   <span
-                    className={`text-[10px] uppercase tracking-[0.14em] sm:text-[11px] ${
+                    className={`text-[9px] uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.14em] ${
                       active ? "font-bold text-[#3d673c]" : "text-[#567653]"
                     }`}
                   >
-                    {s.label}
+                    <span className="sm:hidden">{s.shortLabel}</span>
+                    <span className="hidden sm:inline">{s.label}</span>
                   </span>
                 </button>
                 {idx < CAKE_STEPS.length - 1 && (
                   <div
                     aria-hidden="true"
-                    className={`-mt-5 h-[2px] flex-1 ${
+                    className={`-mt-4 h-[2px] flex-1 sm:-mt-5 ${
                       done ? "bg-[#5f855d]" : "bg-[#97b894]/60"
                     }`}
                   />
@@ -129,18 +130,18 @@ export function VirtualCakeStudio() {
         </ol>
       </nav>
 
-      <div className="surface-card rounded-3xl p-6 sm:p-10">
+      <div className="surface-card rounded-3xl p-4 sm:p-10">
         {step === 1 && (
           <div>
             <div className="text-center">
               <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
                 Choose your birthday cake
               </h1>
-              <p className="mt-2 text-sm text-[#4a3629]/80">
+              <p className="mt-1.5 text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
                 Select one of five artisan cake flavors to anchor your celebration.
               </p>
             </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-5">
               {VIRTUAL_CAKES.map((cake) => {
                 const selected = cake.id === cakeId;
                 return (
@@ -148,7 +149,7 @@ export function VirtualCakeStudio() {
                     key={cake.id}
                     type="button"
                     onClick={() => setCakeId(cake.id)}
-                    className={`rounded-2xl border p-4 text-center transition ${
+                    className={`rounded-2xl border p-3 text-center transition sm:p-4 ${
                       selected
                         ? "border-[#467444] bg-[#f4f8f2] ring-2 ring-[#467444]/20"
                         : "border-[#4a3629]/12 bg-[#fffcf6]"
@@ -159,23 +160,23 @@ export function VirtualCakeStudio() {
                       alt={cake.name}
                       width={150}
                       height={140}
-                      className="mx-auto h-32 w-auto object-contain"
+                      className="mx-auto h-24 w-auto object-contain sm:h-32"
                     />
-                    <span className="mt-3 block font-display text-xl font-semibold text-[#1f1a17]">
+                    <span className="mt-2.5 block font-display text-lg font-semibold text-[#1f1a17] sm:mt-3 sm:text-xl">
                       {cake.name}
                     </span>
-                    <span className="mt-1 block text-[11px] text-[#4a3629]/75">
+                    <span className="mt-1 block text-[11px] text-[#4a3629]/75 line-clamp-2">
                       {cake.flavor}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <div className="mt-8 flex justify-end border-t border-[#4a3629]/10 pt-6">
+            <div className="mt-6 flex justify-end border-t border-[#4a3629]/10 pt-5 sm:mt-8 sm:pt-6">
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="btn-pill btn-pill-roomy btn-pill-primary"
+                className="btn-pill btn-pill-roomy btn-pill-primary w-full sm:w-auto"
               >
                 Next: Add Candles
               </button>
@@ -330,7 +331,7 @@ export function VirtualCakeStudio() {
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
                     Envelope Style
                   </h2>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {ENVELOPE_OPTIONS.map((env) => (
                       <button
                         key={env.id}
@@ -358,19 +359,19 @@ export function VirtualCakeStudio() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
                       Music Track
                     </h2>
                     <MusicPlayer trackId={musicId} compact />
                   </div>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {MUSIC_TRACKS.map((t) => (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => setMusicId(t.id)}
-                        className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                        className={`min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold ${
                           musicId === t.id
                             ? "border-[#467444] bg-[#f4f8f2] text-[#467444]"
                             : "border-[#4a3629]/12 bg-[#fffcf6]"
@@ -393,7 +394,7 @@ export function VirtualCakeStudio() {
                     value={recipient}
                     onChange={(e) => setRecipient(e.target.value)}
                     placeholder="Happy Birthday!"
-                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -405,7 +406,7 @@ export function VirtualCakeStudio() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Make a wish and blow out the candles!"
-                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -417,7 +418,7 @@ export function VirtualCakeStudio() {
                     value={sender}
                     onChange={(e) => setSender(e.target.value)}
                     placeholder="Warmest Wishes"
-                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
                   />
                 </div>
               </div>

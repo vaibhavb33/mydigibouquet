@@ -49,7 +49,7 @@ export function HeroInteractiveStage() {
         </Link>
       </div>
 
-      <div className="relative mt-4 flex h-[300px] items-center justify-center overflow-hidden rounded-2xl bg-[#f7f4ec] p-4 sm:h-[340px]">
+      <div className="relative mt-4 flex h-[230px] items-center justify-center overflow-hidden rounded-2xl bg-[#f7f4ec] p-3 sm:h-[340px] sm:p-4">
         {stage === "flowers" ? (
           <Image
             src="/hero/hero-pick-flowers.webp"

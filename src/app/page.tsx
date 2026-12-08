@@ -100,44 +100,46 @@ export default function HomePage() {
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
 
       {/* Hero Section */}
-      <section className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      <section className="mx-auto max-w-6xl px-4 pt-7 pb-10 sm:px-6 sm:pt-16 sm:pb-14">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
               THOUGHTFUL VIRTUAL FLORISTRY &amp; LETTERS
             </p>
-            <h1 className="mt-3 font-script text-5xl leading-[1.08] text-[#1f1a17] sm:text-6xl">
+            <h1 className="mt-2.5 font-script text-4xl leading-[1.08] text-[#1f1a17] sm:mt-3 sm:text-6xl">
               Create a Beautiful Digibouquet Online
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4a3629]/85 sm:text-lg">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#4a3629]/85 sm:mt-5 sm:text-lg">
               A softer space between a quick text message and a physical gift.
               Arrange everlasting virtual blooms, choose artisanal greenery and
               wrapping paper, write a handwritten letter, and share an instant
               keepsake link across any distance.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
               <Link
                 href="/create/color/flowers"
-                className="btn-pill btn-pill-roomy btn-pill-primary"
+                className="btn-pill btn-pill-roomy btn-pill-primary w-full sm:w-auto"
               >
                 Start creating
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
-                href="/create/gold/flowers"
-                className="btn-pill btn-pill-roomy btn-pill-primary-gold"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                Gold Bouquet
-              </Link>
-              <Link
-                href="/virtual-cake"
-                className="btn-pill btn-pill-roomy btn-pill-outline"
-              >
-                <Cake className="h-4 w-4" aria-hidden="true" />
-                Virtual Cake
-              </Link>
+              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3.5">
+                <Link
+                  href="/create/gold/flowers"
+                  className="btn-pill btn-pill-roomy btn-pill-primary-gold w-full sm:w-auto"
+                >
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  Gold Bouquet
+                </Link>
+                <Link
+                  href="/virtual-cake"
+                  className="btn-pill btn-pill-roomy btn-pill-outline w-full sm:w-auto"
+                >
+                  <Cake className="h-4 w-4" aria-hidden="true" />
+                  Virtual Cake
+                </Link>
+              </div>
             </div>
 
             <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-[#4a3629]/12 pt-6 text-left">

@@ -56,7 +56,7 @@ export function EnvelopeCardViewer({
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center">
       {/* Interactive Envelope */}
-      <div className="relative mt-2 flex h-[250px] w-[300px] items-end justify-center sm:h-[270px] sm:w-[330px]">
+      <div className="relative mt-2 flex h-[225px] w-[268px] items-end justify-center sm:h-[270px] sm:w-[330px]">
         {!isOpen ? (
           <button
             type="button"
@@ -69,7 +69,7 @@ export function EnvelopeCardViewer({
               alt={`${envelope.name} closed envelope`}
               width={290}
               height={210}
-              className="h-auto w-[260px] transition-transform duration-300 group-hover:-translate-y-1 drop-shadow-md"
+              className="h-auto w-[230px] transition-transform duration-300 group-hover:-translate-y-1 drop-shadow-md sm:w-[260px]"
             />
           </button>
         ) : (
@@ -79,14 +79,14 @@ export function EnvelopeCardViewer({
               alt="Open envelope back and top flap"
               width={290}
               height={230}
-              className="pointer-events-none absolute bottom-0 z-0 h-auto w-[260px]"
+              className="pointer-events-none absolute bottom-0 z-0 h-auto w-[230px] sm:w-[260px]"
             />
 
             {/* Rising Lined Letter Preview */}
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="relative z-10 mb-14 flex h-[175px] w-[210px] flex-col justify-between overflow-hidden rounded-lg border border-[#4a3629]/15 bg-[#fffcf6] p-4 text-left shadow-lg transition-transform duration-300 hover:-translate-y-1"
+              className="relative z-10 mb-12 flex h-[155px] w-[188px] flex-col justify-between overflow-hidden rounded-lg border border-[#4a3629]/15 bg-[#fffcf6] p-3.5 text-left shadow-lg transition-transform duration-300 hover:-translate-y-1 sm:mb-14 sm:h-[175px] sm:w-[210px] sm:p-4"
               style={{
                 backgroundImage: "url(/paper/paper.svg)",
                 backgroundSize: "cover",
@@ -94,14 +94,14 @@ export function EnvelopeCardViewer({
               aria-label="Open full letter modal"
             >
               <div>
-                <p className="font-handwriting text-lg font-semibold text-[#3a2a1a] truncate">
+                <p className="font-handwriting text-base font-semibold text-[#3a2a1a] truncate sm:text-lg">
                   {recipient || "Beloved,"}
                 </p>
-                <p className="mt-1 font-handwriting text-sm leading-snug text-[#4a3629] line-clamp-4">
+                <p className="mt-1 font-handwriting text-xs leading-snug text-[#4a3629] line-clamp-4 sm:text-sm">
                   {message || "Sending you everlasting digital blooms."}
                 </p>
               </div>
-              <p className="font-handwriting text-right text-base font-semibold text-[#467444] truncate">
+              <p className="font-handwriting text-right text-sm font-semibold text-[#467444] truncate sm:text-base">
                 {sender || "Secret Admirer"}
               </p>
             </button>
@@ -111,7 +111,7 @@ export function EnvelopeCardViewer({
               alt="Open envelope front pocket"
               width={290}
               height={230}
-              className="pointer-events-none absolute bottom-0 z-20 h-auto w-[260px]"
+              className="pointer-events-none absolute bottom-0 z-20 h-auto w-[230px] sm:w-[260px]"
             />
           </div>
         )}

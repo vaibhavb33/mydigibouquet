@@ -385,7 +385,7 @@ function BouquetStudioInner({
   const activeGreenery = getGreeneryById(draft.greeneryId);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+    <div className="mx-auto max-w-5xl px-3 pb-10 sm:px-6 sm:pb-16">
       <StudioStepper
         mode={mode}
         currentStep={step}
@@ -394,23 +394,47 @@ function BouquetStudioInner({
 
       {/* STEP 1: PICK FLOWERS */}
       {step === "flowers" && (
-        <section className="surface-card rounded-3xl p-6 sm:p-10">
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
           <div className="text-center">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
               {mode === "gold" ? "Gold Monochrome Studio" : "Color Bouquet Studio"} &middot; Step 1 of 5
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-semibold text-[#1f1a17] sm:mt-2 sm:text-4xl">
               Pick 6 to 11 blooms
             </h1>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
-              You can repeat the same bloom to build the bouquet shape you want.{" "}
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
+              Tap a bloom to add it (you can repeat stems).{" "}
               <span className="font-semibold text-[#467444]">
                 {draft.bloomIds.length}/11 selected
               </span>
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+          {draft.bloomIds.length > 0 && (
+            <div className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#467444]/20 bg-[#f4f8f2] px-3 py-2">
+              <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[#467444]">
+                Picked:
+              </span>
+              {Object.entries(bloomCounts).map(([id, count]) => {
+                const fl = getFlowerById(id);
+                if (!fl) return null;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => removeBloom(id)}
+                    aria-label={`Remove one ${fl.name}`}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3a2a1a] border border-[#467444]/25"
+                  >
+                    {fl.name} &times;{count}
+                    <X className="h-3 w-3 text-[#c74f3a]" aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
             {FLOWERS.map((flower) => {
               const count = bloomCounts[flower.id] ?? 0;
               const imgSrc =
@@ -419,14 +443,14 @@ function BouquetStudioInner({
               return (
                 <div
                   key={flower.id}
-                  className={`group relative flex flex-col items-center rounded-2xl border p-4 transition ${
+                  className={`group relative flex flex-col items-center rounded-2xl border p-3 transition sm:p-4 ${
                     count > 0
                       ? "border-[#467444] bg-[#f4f8f2] shadow-sm"
                       : "border-[#4a3629]/12 bg-[#fffcf6] hover:border-[#467444]/50"
                   }`}
                 >
                   {count > 0 && (
-                    <span className="absolute top-3 left-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#467444] px-1.5 text-xs font-bold text-white">
+                    <span className="absolute top-2.5 left-2.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#467444] px-1.5 text-xs font-bold text-white sm:top-3 sm:left-3">
                       {count}
                     </span>
                   )}
@@ -436,7 +460,7 @@ function BouquetStudioInner({
                       type="button"
                       onClick={() => removeBloom(flower.id)}
                       aria-label={`Remove one ${flower.name}`}
-                      className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full border border-[#4a3629]/20 bg-white text-[#3a2a1a] hover:border-[#c74f3a] hover:text-[#c74f3a]"
+                      className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full border border-[#4a3629]/20 bg-white text-[#3a2a1a] hover:border-[#c74f3a] hover:text-[#c74f3a] sm:top-2.5 sm:right-2.5 sm:h-7 sm:w-7"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -447,16 +471,16 @@ function BouquetStudioInner({
                     onClick={() => addBloom(flower.id)}
                     disabled={draft.bloomIds.length >= 11}
                     aria-label={`Add ${flower.name} to bouquet`}
-                    className="flex w-full flex-col items-center focus:outline-none disabled:cursor-not-allowed"
+                    className="flex w-full flex-col items-center pt-2 focus:outline-none disabled:cursor-not-allowed"
                   >
                     <Image
                       src={imgSrc}
                       alt={flower.alt}
                       width={130}
                       height={130}
-                      className="h-28 w-28 object-contain transition-transform duration-200 group-hover:scale-105"
+                      className="h-20 w-20 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-28 sm:w-28"
                     />
-                    <span className="mt-2 font-display text-xl font-semibold text-[#1f1a17]">
+                    <span className="mt-2 font-display text-lg font-semibold text-[#1f1a17] sm:text-xl">
                       {flower.name}
                     </span>
                     <span className="mt-0.5 text-center text-[11px] leading-snug text-[#4a3629]/70 line-clamp-2">
@@ -468,8 +492,8 @@ function BouquetStudioInner({
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#4a3629]/10 pt-6">
-            <div className="flex items-center gap-3">
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-2.5 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() =>
@@ -479,13 +503,14 @@ function BouquetStudioInner({
                 className="btn-pill btn-pill-compact btn-pill-outline"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Clear selection
+                <span className="hidden sm:inline">Clear selection</span>
+                <span className="sm:hidden">Clear</span>
               </button>
               <Link
                 href="/create"
-                className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6d8164] hover:text-[#467444]"
+                className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6d8164] hover:text-[#467444]"
               >
-                Switch mode
+                Mode
               </Link>
             </div>
 
@@ -493,11 +518,14 @@ function BouquetStudioInner({
               type="button"
               disabled={draft.bloomIds.length < 6}
               onClick={() => router.push(`/create/${mode}/greenery`)}
-              className={`btn-pill btn-pill-roomy ${
+              className={`btn-pill btn-pill-roomy flex-1 sm:flex-initial ${
                 mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
               }`}
             >
-              Next: Choose Greenery ({draft.bloomIds.length}/6 min)
+              <span className="sm:hidden">Next ({draft.bloomIds.length}/6)</span>
+              <span className="hidden sm:inline">
+                Next: Choose Greenery ({draft.bloomIds.length}/6 min)
+              </span>
             </button>
           </div>
         </section>
@@ -505,21 +533,21 @@ function BouquetStudioInner({
 
       {/* STEP 2: CHOOSE GREENERY */}
       {step === "greenery" && (
-        <section className="surface-card rounded-3xl p-6 sm:p-10">
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
           <div className="text-center">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
               Step 2 of 5
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-semibold text-[#1f1a17] sm:mt-2 sm:text-4xl">
               Choose your foliage
             </h1>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
               Choose the foliage style first. You can still change it later while
               shaping the bouquet.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4">
             {GREENERY_OPTIONS.map((item) => {
               const selected = draft.greeneryId === item.id;
               const src = mode === "gold" ? item.goldImage : item.colorImage;
@@ -530,14 +558,14 @@ function BouquetStudioInner({
                   onClick={() =>
                     updateDraft((prev) => ({ ...prev, greeneryId: item.id }))
                   }
-                  className={`relative flex flex-col items-center rounded-2xl border p-5 text-center transition ${
+                  className={`relative flex flex-col items-center rounded-2xl border p-3.5 text-center transition sm:p-5 ${
                     selected
                       ? "border-[#467444] bg-[#f4f8f2] ring-2 ring-[#467444]/20"
                       : "border-[#4a3629]/12 bg-[#fffcf6] hover:border-[#467444]/50"
                   }`}
                 >
                   {selected && (
-                    <span className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-[#467444] text-white">
+                    <span className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#467444] text-white sm:top-3 sm:right-3">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   )}
@@ -546,12 +574,12 @@ function BouquetStudioInner({
                     alt={item.alt}
                     width={170}
                     height={190}
-                    className="h-44 w-40 object-contain"
+                    className="h-28 w-28 object-contain sm:h-44 sm:w-40"
                   />
-                  <span className="mt-3 font-display text-2xl font-semibold text-[#1f1a17]">
+                  <span className="mt-2.5 font-display text-xl font-semibold text-[#1f1a17] sm:mt-3 sm:text-2xl">
                     {item.name}
                   </span>
-                  <span className="mt-1 text-xs leading-relaxed text-[#4a3629]/75">
+                  <span className="mt-1 text-[11px] leading-relaxed text-[#4a3629]/75 line-clamp-3 sm:text-xs">
                     {item.description}
                   </span>
                 </button>
@@ -559,7 +587,7 @@ function BouquetStudioInner({
             })}
           </div>
 
-          <div className="mt-8 flex items-center justify-between border-t border-[#4a3629]/10 pt-6">
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
             <button
               type="button"
               onClick={() => router.push(`/create/${mode}/flowers`)}
@@ -571,7 +599,7 @@ function BouquetStudioInner({
               type="button"
               disabled={draft.bloomIds.length < 6}
               onClick={() => router.push(`/create/${mode}/bouquet`)}
-              className={`btn-pill btn-pill-roomy ${
+              className={`btn-pill btn-pill-roomy flex-1 sm:flex-initial ${
                 mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
               }`}
             >
@@ -583,21 +611,21 @@ function BouquetStudioInner({
 
       {/* STEP 3: ARRANGE BOUQUET */}
       {step === "bouquet" && (
-        <section className="surface-card rounded-3xl p-6 sm:p-10">
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
           <div className="text-center">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
-              Step 3 of 5 &middot; Active Foliage: {activeGreenery.name}
+              Step 3 of 5 &middot; Foliage: {activeGreenery.name}
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-semibold text-[#1f1a17] sm:mt-2 sm:text-4xl">
               Shape your bouquet
             </h1>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
               Try different stem placements or swap greenery bases until the
               bouquet looks balanced.
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col items-center">
+          <div className="mt-4 flex flex-col items-center sm:mt-6">
             <BouquetCanvas
               mode={mode}
               bloomIds={draft.bloomIds}
@@ -608,11 +636,11 @@ function BouquetStudioInner({
               size="lg"
             />
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-5 flex w-full flex-col gap-2.5 sm:mt-6 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3">
               <button
                 type="button"
                 onClick={shuffleArrangement}
-                className="btn-pill btn-pill-compact btn-pill-outline"
+                className="btn-pill btn-pill-compact btn-pill-outline w-full sm:w-auto"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Try a new arrangement
@@ -620,7 +648,7 @@ function BouquetStudioInner({
               <button
                 type="button"
                 onClick={cycleGreenery}
-                className="btn-pill btn-pill-compact btn-pill-outline"
+                className="btn-pill btn-pill-compact btn-pill-outline w-full sm:w-auto"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Change greenery ({activeGreenery.name})
@@ -628,7 +656,7 @@ function BouquetStudioInner({
             </div>
           </div>
 
-          <div className="mt-8 flex items-center justify-between border-t border-[#4a3629]/10 pt-6">
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
             <button
               type="button"
               onClick={() => router.push(`/create/${mode}/greenery`)}
@@ -640,7 +668,7 @@ function BouquetStudioInner({
               type="button"
               disabled={draft.bloomIds.length < 6}
               onClick={() => router.push(`/create/${mode}/card`)}
-              className={`btn-pill btn-pill-roomy ${
+              className={`btn-pill btn-pill-roomy flex-1 sm:flex-initial ${
                 mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
               }`}
             >
@@ -652,21 +680,21 @@ function BouquetStudioInner({
 
       {/* STEP 4: CARD & MEDIA */}
       {step === "card" && (
-        <section className="surface-card rounded-3xl p-6 sm:p-10">
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
           <div className="text-center">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
               Step 4 of 5
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-semibold text-[#1f1a17] sm:mt-2 sm:text-4xl">
               Finish the card
             </h1>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
               Set the atmosphere, choose your wrap and envelope paper, and write
               your personal message.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-2">
             {/* Left Column: Wrap, Envelope, Music, Media */}
             <div className="space-y-6">
               {/* Wrap style */}
@@ -674,7 +702,7 @@ function BouquetStudioInner({
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
                   1. Paper Wrap Style
                 </h2>
-                <div className="mt-3 grid grid-cols-5 gap-2.5">
+                <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                   {WRAP_OPTIONS.map((w) => {
                     const active = draft.wrapId === w.id;
                     return (
@@ -684,7 +712,7 @@ function BouquetStudioInner({
                         onClick={() =>
                           updateDraft((prev) => ({ ...prev, wrapId: w.id }))
                         }
-                        className={`flex flex-col items-center rounded-xl border p-2 transition ${
+                        className={`flex flex-col items-center rounded-xl border p-2.5 transition ${
                           active
                             ? "border-[#467444] bg-[#f4f8f2] ring-2 ring-[#467444]/20"
                             : "border-[#4a3629]/12 bg-[#fffcf6]"
@@ -711,7 +739,7 @@ function BouquetStudioInner({
                 <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
                   2. Envelope Style
                 </h2>
-                <div className="mt-3 grid grid-cols-3 gap-2.5">
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {ENVELOPE_OPTIONS.map((env) => {
                     const active = draft.envelopeId === env.id;
                     return (
@@ -748,13 +776,13 @@ function BouquetStudioInner({
 
               {/* Background music */}
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
                     3. Background Music
                   </h2>
                   <MusicPlayer trackId={draft.musicId} compact />
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-2.5">
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {MUSIC_TRACKS.map((track) => {
                     const active = draft.musicId === track.id;
                     return (
@@ -764,7 +792,7 @@ function BouquetStudioInner({
                         onClick={() =>
                           updateDraft((prev) => ({ ...prev, musicId: track.id }))
                         }
-                        className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
+                        className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
                           active
                             ? "border-[#467444] bg-[#f4f8f2] text-[#467444]"
                             : "border-[#4a3629]/12 bg-[#fffcf6] text-[#3a2a1a]"
@@ -789,7 +817,7 @@ function BouquetStudioInner({
               {/* Photos, YouTube & Voice Note */}
               <div className="space-y-4 rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4">
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]">
                       Photo Memories ({draft.photos.length}/5)
                     </span>
@@ -806,14 +834,14 @@ function BouquetStudioInner({
                     </label>
                   </div>
                   {draft.photos.length > 0 && (
-                    <div className="mt-3 grid grid-cols-5 gap-2">
+                    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
                       {draft.photos.map((src, idx) => (
                         <div key={idx} className="relative group">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={src}
                             alt={`Memory ${idx + 1}`}
-                            className="h-14 w-full rounded-lg object-cover border border-[#4a3629]/15"
+                            className="h-16 w-full rounded-lg object-cover border border-[#4a3629]/15 sm:h-14"
                           />
                           <button
                             type="button"
@@ -824,7 +852,7 @@ function BouquetStudioInner({
                               }))
                             }
                             aria-label={`Remove photo ${idx + 1}`}
-                            className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#c74f3a] text-white text-[10px]"
+                            className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#c74f3a] text-white text-[10px]"
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -855,12 +883,12 @@ function BouquetStudioInner({
                       }))
                     }
                     placeholder="Paste a YouTube link (e.g. https://youtu.be/...)"
-                    className="mt-2 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm text-[#1f1a17] focus:border-[#467444] focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]">
                       Personal Voice Note
                     </span>
@@ -894,9 +922,9 @@ function BouquetStudioInner({
                             }))
                           }
                           aria-label="Delete voice note"
-                          className="rounded-full border border-[#4a3629]/20 p-2 text-[#c74f3a] hover:bg-[#c74f3a]/10"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#4a3629]/20 text-[#c74f3a] hover:bg-[#c74f3a]/10"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       )}
                     </div>
@@ -936,7 +964,7 @@ function BouquetStudioInner({
                     }))
                   }
                   placeholder="Beloved,"
-                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-sm text-[#1f1a17] focus:border-[#467444] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -964,7 +992,7 @@ function BouquetStudioInner({
                     }))
                   }
                   placeholder="Keep it short, warm, and card-sized."
-                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-sm text-[#1f1a17] focus:border-[#467444] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -984,7 +1012,7 @@ function BouquetStudioInner({
                     updateDraft((prev) => ({ ...prev, sender: e.target.value }))
                   }
                   placeholder="Secret Admirer"
-                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-sm text-[#1f1a17] focus:border-[#467444] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -994,7 +1022,7 @@ function BouquetStudioInner({
                   Live Card Preview
                 </p>
                 <div
-                  className="mt-2 min-h-[210px] rounded-2xl border border-[#4a3629]/15 bg-[#fffcf6] p-6 shadow-inner"
+                  className="mt-2 min-h-[190px] rounded-2xl border border-[#4a3629]/15 bg-[#fffcf6] p-5 shadow-inner sm:min-h-[210px] sm:p-6"
                   style={{
                     backgroundImage: "url(/paper/paper.svg)",
                     backgroundSize: "cover",
@@ -1015,7 +1043,7 @@ function BouquetStudioInner({
             </div>
           </div>
 
-          <div className="mt-8 flex items-center justify-between border-t border-[#4a3629]/10 pt-6">
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
             <button
               type="button"
               onClick={() => router.push(`/create/${mode}/bouquet`)}
@@ -1027,7 +1055,7 @@ function BouquetStudioInner({
               type="button"
               disabled={!draft.message.trim() && !draft.recipient.trim()}
               onClick={() => router.push(`/create/${mode}/share`)}
-              className={`btn-pill btn-pill-roomy ${
+              className={`btn-pill btn-pill-roomy flex-1 sm:flex-initial ${
                 mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
               }`}
             >
@@ -1039,21 +1067,21 @@ function BouquetStudioInner({
 
       {/* STEP 5: SHARE */}
       {step === "share" && (
-        <section className="surface-card rounded-3xl p-6 sm:p-10">
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
           <div className="text-center">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
               Step 5 of 5
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-semibold text-[#1f1a17] sm:mt-2 sm:text-4xl">
               Your bouquet is ready to share
             </h1>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
               Preview the envelope opening experience below, optionally add a
               privacy PIN, and generate your instant shareable link or QR code.
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col items-center">
+          <div className="mt-4 flex flex-col items-center sm:mt-6">
             <BouquetCanvas
               mode={mode}
               bloomIds={draft.bloomIds}
@@ -1081,8 +1109,8 @@ function BouquetStudioInner({
           </div>
 
           {/* Share Controls */}
-          <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4 sm:mt-8 sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
               <div className="flex-1">
                 <label
                   htmlFor="optional-pin"
@@ -1098,7 +1126,7 @@ function BouquetStudioInner({
                   value={optionalPin}
                   onChange={(e) => setOptionalPin(e.target.value)}
                   placeholder="Leave blank for public link"
-                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm text-[#1f1a17] focus:border-[#467444] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -1106,7 +1134,7 @@ function BouquetStudioInner({
                 type="button"
                 onClick={handleCreateLink}
                 disabled={creatingLink || draft.bloomIds.length < 6}
-                className={`btn-pill btn-pill-roomy ${
+                className={`btn-pill btn-pill-roomy w-full sm:w-auto ${
                   mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
                 }`}
               >
@@ -1129,33 +1157,35 @@ function BouquetStudioInner({
                     readOnly
                     value={shareUrl}
                     aria-label="Shareable bouquet URL"
-                    className="flex-1 rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm text-[#1f1a17]"
+                    className="flex-1 rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] sm:text-sm"
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(shareUrl);
-                      setCopiedLink(true);
-                      window.setTimeout(() => setCopiedLink(false), 2000);
-                    }}
-                    className="btn-pill btn-pill-compact btn-pill-primary"
-                  >
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    {copiedLink ? "Copied!" : "Copy"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQrOpen(true)}
-                    className="btn-pill btn-pill-compact btn-pill-outline"
-                  >
-                    <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                    Show QR
-                  </button>
+                  <div className="grid grid-cols-2 gap-2 sm:flex">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(shareUrl);
+                        setCopiedLink(true);
+                        window.setTimeout(() => setCopiedLink(false), 2000);
+                      }}
+                      className="btn-pill btn-pill-compact btn-pill-primary"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      {copiedLink ? "Copied!" : "Copy"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQrOpen(true)}
+                      className="btn-pill btn-pill-compact btn-pill-outline"
+                    >
+                      <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                      Show QR
+                    </button>
+                  </div>
                 </div>
-                <div className="flex justify-end">
+                <div className="flex justify-center sm:justify-end">
                   <Link
                     href={shareUrl.replace(/^https?:\/\/[^/]+/, "")}
-                    className="text-xs font-semibold uppercase tracking-[0.16em] text-[#467444] underline underline-offset-4"
+                    className="inline-flex min-h-[36px] items-center text-xs font-semibold uppercase tracking-[0.16em] text-[#467444] underline underline-offset-4"
                   >
                     Open recipient view &rarr;
                   </Link>
@@ -1164,8 +1194,8 @@ function BouquetStudioInner({
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#4a3629]/10 pt-6">
-            <div className="flex flex-wrap gap-2.5">
+          <div className="mt-6 flex flex-col gap-3 border-t border-[#4a3629]/10 pt-5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:flex">
               <button
                 type="button"
                 onClick={() => router.push(`/create/${mode}/card`)}
@@ -1189,7 +1219,7 @@ function BouquetStudioInner({
               type="button"
               onClick={handleExportBouquet}
               disabled={exportingPng}
-              className="btn-pill btn-pill-compact btn-pill-outline"
+              className="btn-pill btn-pill-compact btn-pill-outline w-full sm:w-auto"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               {exportingPng ? "Exporting..." : "Export PNG Keepsake"}
