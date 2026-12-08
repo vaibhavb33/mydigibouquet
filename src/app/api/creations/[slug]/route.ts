@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCreationBySlug, hashPin } from "@/lib/bouquet-store";
-import { decodeShareToken } from "@/lib/share-token";
+import { hashPin } from "@/lib/bouquet-store";
+import { resolveCreation } from "@/lib/share-token";
 
 export async function GET(
   req: NextRequest,
@@ -8,7 +8,7 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const token = req.nextUrl.searchParams.get("d");
-  const item = getCreationBySlug(slug) ?? decodeShareToken(token);
+  const item = resolveCreation(slug, token);
   if (!item) {
     return NextResponse.json({ error: "Creation not found." }, { status: 404 });
   }
@@ -37,7 +37,7 @@ export async function POST(
       ? body.d
       : req.nextUrl.searchParams.get("d");
 
-  const item = getCreationBySlug(slug) ?? decodeShareToken(token);
+  const item = resolveCreation(slug, token);
   if (!item) {
     return NextResponse.json({ error: "Creation not found." }, { status: 404 });
   }

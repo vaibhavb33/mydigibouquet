@@ -1,5 +1,10 @@
 import zlib from "zlib";
-import type { SavedBouquet, SavedCake, SharedCreation } from "./bouquet-store";
+import {
+  getCreationBySlug,
+  type SavedBouquet,
+  type SavedCake,
+  type SharedCreation,
+} from "./bouquet-store";
 
 const MAX_TOKEN_BYTES = 16 * 1024;
 
@@ -103,4 +108,21 @@ export function decodeShareToken(
   } catch {
     return null;
   }
+}
+
+export function resolveCreation(
+  slug: string,
+  queryToken?: string | null
+): SharedCreation | null {
+  const direct = getCreationBySlug(slug);
+  if (direct) return direct;
+
+  if (slug.startsWith("db-")) {
+    const decoded = decodeShareToken(slug.slice(3));
+    if (decoded) {
+      return getCreationBySlug(decoded.slug) ?? decoded;
+    }
+  }
+
+  return decodeShareToken(queryToken);
 }

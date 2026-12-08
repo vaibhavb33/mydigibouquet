@@ -92,7 +92,8 @@ export async function POST(req: NextRequest) {
 
     const token = encodeShareToken(saved);
     const origin = req.nextUrl.origin || SITE_URL;
-    const sharePath = `/share/${slug}?d=${encodeURIComponent(token)}`;
+    const pathSlug = token.length <= 1800 ? `db-${token}` : slug;
+    const sharePath = `/share/${pathSlug}`;
 
     let networkUrl: string | undefined;
     const hostname = req.nextUrl.hostname;

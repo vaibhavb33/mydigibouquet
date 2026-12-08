@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getCreationBySlug } from "@/lib/bouquet-store";
-import { decodeShareToken } from "@/lib/share-token";
+import { resolveCreation } from "@/lib/share-token";
 import { buildMetadata } from "@/lib/seo";
 import { ShareRecipientView } from "@/components/ShareRecipientView";
 
@@ -15,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const { d } = await searchParams;
-  const creation = getCreationBySlug(slug) ?? decodeShareToken(d);
+  const creation = resolveCreation(slug, d);
 
   if (!creation) {
     return buildMetadata({
@@ -51,7 +50,7 @@ export default async function ShareSlugPage({
 }) {
   const { slug } = await params;
   const { d } = await searchParams;
-  const raw = getCreationBySlug(slug) ?? decodeShareToken(d);
+  const raw = resolveCreation(slug, d);
 
   if (!raw) {
     return (
