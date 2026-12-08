@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root {
+  --background: #edede9;
+  --foreground: #1f1a17;
+  --color-ink: #3a2a1a;
+  --surface: rgba(255, 252, 246, 0.78);
+  --surface-strong: #fffaf2;
+  --border-soft: rgba(74, 54, 41, 0.14);
+  --border-strong: rgba(74, 54, 41, 0.24);
+  --shadow-soft: 0 20px 60px rgba(79, 53, 39, 0.12);
+
+  --color-page-bg-top: #d0f4de;
+  --color-page-bg-mid: #dff2e2;
+  --color-page-bg-bottom: #eaf5e8;
+
+  --color-button: #467444;
+  --color-button-hover: #3d673b;
+  --color-stem: #4a7a40;
+  --sage: #6d8164;
+
+  --color-step-line: #97b894;
+  --color-step-active: #467444;
+  --color-step-completed: #5f855d;
+  --color-step-idle: #c2d5bf;
+
+  --color-gold: #c8a96e;
+  --color-gold-cta: #fda10d;
+  --color-gold-cta-hover: #e48f00;
+  --accent: #d8674d;
+  --accent-strong: #b74f38;
+  --plum: #7f546d;
+  --danger: #c74f3a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-script {
+  font-family: var(--font-dancing), cursive;
+}
+
+.font-script-secondary {
+  font-family: var(--font-parisienne), cursive;
+}
+
+.font-handwriting {
+  font-family: var(--font-caveat), cursive;
+}
+
+.surface-card {
+  background: var(--surface-strong);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-glass {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(10px);
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease,
+    border-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+}
+
+.btn-pill:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-pill-compact {
+  padding: 0.625rem 1.25rem;
+}
+
+.btn-pill-roomy {
+  padding: 0.875rem 1.85rem;
+}
+
+.btn-pill-primary {
+  background-color: var(--color-button);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(70, 116, 68, 0.24);
+}
+
+.btn-pill-primary:hover:not(:disabled) {
+  background-color: var(--color-button-hover);
+  box-shadow: 0 10px 24px rgba(70, 116, 68, 0.32);
+}
+
+.btn-pill-primary-gold {
+  background-color: var(--color-gold-cta);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(253, 161, 13, 0.28);
+}
+
+.btn-pill-primary-gold:hover:not(:disabled) {
+  background-color: var(--color-gold-cta-hover);
+  box-shadow: 0 10px 24px rgba(228, 143, 0, 0.36);
+}
+
+.btn-pill-outline {
+  background-color: var(--surface-strong);
+  color: var(--color-ink);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-pill-outline:hover:not(:disabled) {
+  border-color: var(--color-button);
+  color: var(--color-button);
+}
+
+.studio-mint-bg {
+  background: linear-gradient(
+    180deg,
+    var(--color-page-bg-top) 0%,
+    var(--color-page-bg-mid) 50%,
+    var(--color-page-bg-bottom) 100%
+  );
+}
+
+@keyframes candleFlicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.animate-flame {
+  animation: candleFlicker 1.4s ease-in-out infinite;
+  transform-origin: bottom center;
+}

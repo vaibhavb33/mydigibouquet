@@ -1,0 +1,88 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  generateSlug,
+  hashPin,
+  saveCreation,
+  type SavedBouquet,
+  type SavedCake,
+} from "@/lib/bouquet-store";
+import { SITE_URL } from "@/lib/seo";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const kind = body.kind === "cake" ? "cake" : "bouquet";
+    const slug = generateSlug();
+    const createdAt = new Date().toISOString();
+
+    if (kind === "cake") {
+      const cake: SavedCake = {
+        slug,
+        kind: "cake",
+        cakeId: String(body.cakeId || "strawberry-cream"),
+        candleCount: Math.min(12, Math.max(1, Number(body.candleCount) || 5)),
+        recipient: String(body.recipient || "Happy Birthday!").slice(0, 80),
+        message: String(body.message || "").slice(0, 1200),
+        sender: String(body.sender || "Warmest Wishes").slice(0, 80),
+        envelopeId: String(body.envelopeId || "birthday"),
+        musicId: String(body.musicId || "glow"),
+        createdAt,
+      };
+      saveCreation(cake);
+    } else {
+      const rawBlooms = Array.isArray(body.bloomIds) ? body.bloomIds : [];
+      const bloomIds = rawBlooms.map(String).slice(0, 11);
+      if (bloomIds.length < 6) {
+        return NextResponse.json(
+          { error: "Please pick between 6 and 11 blooms before sharing." },
+          { status: 400 }
+        );
+      }
+
+      const rawPin = typeof body.pin === "string" ? body.pin.trim() : "";
+      const bouquet: SavedBouquet = {
+        slug,
+        kind: "bouquet",
+        mode: body.mode === "gold" ? "gold" : "color",
+        bloomIds,
+        greeneryId: String(body.greeneryId || "sage"),
+        arrangementIndex: Number(body.arrangementIndex) || 0,
+        arrangementSeed: Number(body.arrangementSeed) || 0,
+        wrapId: String(body.wrapId || "blush"),
+        envelopeId: String(body.envelopeId || "signature-note"),
+        recipient: String(body.recipient || "Beloved,").slice(0, 80),
+        message: String(body.message || "").slice(0, 1500),
+        sender: String(body.sender || "Secret Admirer").slice(0, 80),
+        musicId: String(body.musicId || "melancholy"),
+        youtubeUrl:
+          typeof body.youtubeUrl === "string" ? body.youtubeUrl.slice(0, 200) : undefined,
+        photos: Array.isArray(body.photos)
+          ? body.photos.filter((p: unknown) => typeof p === "string").slice(0, 5)
+          : undefined,
+        voiceNoteDataUrl:
+          typeof body.voiceNoteDataUrl === "string"
+            ? body.voiceNoteDataUrl
+            : undefined,
+        pinHash: rawPin ? hashPin(rawPin) : undefined,
+        createdAt,
+      };
+      saveCreation(bouquet);
+    }
+
+    const origin = req.nextUrl.origin || SITE_URL;
+    const sharePath = `/share/${slug}`;
+    return NextResponse.json(
+      {
+        slug,
+        sharePath,
+        url: `${origin}${sharePath}`,
+      },
+      { status: 201 }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to create shareable link. Please check your inputs." },
+      { status: 400 }
+    );
+  }
+}
