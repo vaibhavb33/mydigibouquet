@@ -1177,17 +1177,19 @@ function BouquetStudioInner({
                   />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleCreateLink}
-                  disabled={creatingLink}
-                  className={`hidden sm:inline-flex btn-pill btn-pill-roomy sm:w-auto ${
-                    mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
-                  }`}
-                >
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {creatingLink ? "Creating..." : "Create Link"}
-                </button>
+                <div className="hidden sm:block">
+                  <button
+                    type="button"
+                    onClick={handleCreateLink}
+                    disabled={creatingLink}
+                    className={`btn-pill btn-pill-roomy sm:w-auto ${
+                      mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
+                    }`}
+                  >
+                    <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {creatingLink ? "Creating..." : "Create Link"}
+                  </button>
+                </div>
               </div>
             )}
 

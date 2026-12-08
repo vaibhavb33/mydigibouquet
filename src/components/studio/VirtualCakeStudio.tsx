@@ -501,15 +501,17 @@ export function VirtualCakeStudio() {
             />
 
             <div className="mx-auto mt-8 max-w-lg rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-5">
-              <button
-                type="button"
-                onClick={handleCreateCakeLink}
-                disabled={creating}
-                className="hidden sm:inline-flex btn-pill btn-pill-roomy btn-pill-primary"
-              >
-                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {creating ? "Generating Link..." : "Create Cake Share Link"}
-              </button>
+              <div className="hidden sm:block">
+                <button
+                  type="button"
+                  onClick={handleCreateCakeLink}
+                  disabled={creating}
+                  className="btn-pill btn-pill-roomy btn-pill-primary"
+                >
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {creating ? "Generating Link..." : "Create Cake Share Link"}
+                </button>
+              </div>
 
               {shareError && (
                 <p className="mt-3 text-xs font-medium text-[#c74f3a]">
