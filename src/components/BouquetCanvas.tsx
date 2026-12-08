@@ -56,17 +56,17 @@ export function BouquetCanvas({
 
   const sizeClass =
     size === "sm"
-      ? "h-[230px] w-[210px]"
+      ? "h-[240px] w-[220px]"
       : size === "md"
-      ? "h-[280px] w-[260px] sm:h-[320px] sm:w-[300px]"
-      : "h-[310px] w-[280px] sm:h-[420px] sm:w-[380px]";
+      ? "h-[310px] w-[285px] sm:h-[380px] sm:w-[350px]"
+      : "h-[365px] w-[335px] sm:h-[540px] sm:w-[500px]";
 
   const flowerSizeClass =
     size === "sm"
-      ? "h-[68px] w-[68px]"
+      ? "h-[74px] w-[74px]"
       : size === "md"
-      ? "h-[82px] w-[82px] sm:h-[96px] sm:w-[96px]"
-      : "h-[84px] w-[84px] sm:h-[114px] sm:w-[114px]";
+      ? "h-[94px] w-[94px] sm:h-[118px] sm:w-[118px]"
+      : "h-[104px] w-[104px] sm:h-[154px] sm:w-[154px]";
 
   return (
     <div
@@ -75,25 +75,25 @@ export function BouquetCanvas({
     >
       {/* Paper Wrap Layer */}
       {showWrap && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 top-6 z-0 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
           <Image
             src={wrap.image}
             alt={`${wrap.name} bouquet paper wrap`}
-            width={360}
-            height={420}
-            className="h-[88%] w-[88%] object-contain opacity-95 drop-shadow-md"
+            width={520}
+            height={560}
+            className="h-full w-full scale-[1.06] object-contain opacity-95 drop-shadow-md"
           />
         </div>
       )}
 
       {/* Greenery Bush & Ribbon Bow */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center translate-y-2 sm:translate-y-3">
         <Image
           src={greenerySrc}
           alt={greenery.alt}
-          width={380}
-          height={420}
-          className="h-[92%] w-[92%] object-contain drop-shadow-sm"
+          width={500}
+          height={540}
+          className="h-[94%] w-[94%] object-contain drop-shadow-sm"
           priority
         />
       </div>

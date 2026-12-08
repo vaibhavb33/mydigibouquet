@@ -15,6 +15,7 @@ export interface EnvelopeCardViewerProps {
   youtubeUrl?: string;
   photos?: string[];
   voiceNoteDataUrl?: string;
+  tuckUnderBouquet?: boolean;
 }
 
 function extractYoutubeEmbedUrl(raw?: string): string | null {
@@ -47,6 +48,7 @@ export function EnvelopeCardViewer({
   youtubeUrl,
   photos = [],
   voiceNoteDataUrl,
+  tuckUnderBouquet = false,
 }: EnvelopeCardViewerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -54,9 +56,19 @@ export function EnvelopeCardViewer({
   const embedUrl = extractYoutubeEmbedUrl(youtubeUrl);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center">
+    <div
+      className={`relative z-30 mx-auto flex w-full max-w-md flex-col items-center ${
+        tuckUnderBouquet ? "-mt-8 sm:-mt-10" : "mt-2"
+      }`}
+    >
       {/* Interactive Envelope */}
-      <div className="relative mt-2 flex h-[225px] w-[268px] items-end justify-center sm:h-[270px] sm:w-[330px]">
+      <div
+        className={`relative flex items-end justify-center ${
+          isOpen
+            ? "mt-3 h-[215px] w-[268px] sm:mt-4 sm:h-[260px] sm:w-[330px]"
+            : "h-[160px] w-[268px] sm:h-[185px] sm:w-[330px]"
+        }`}
+      >
         {!isOpen ? (
           <button
             type="button"

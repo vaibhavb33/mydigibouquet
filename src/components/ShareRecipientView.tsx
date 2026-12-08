@@ -258,6 +258,7 @@ export function ShareRecipientView({
           youtubeUrl={bouquet.youtubeUrl}
           photos={bouquet.photos}
           voiceNoteDataUrl={bouquet.voiceNoteDataUrl}
+          tuckUnderBouquet
         />
       </div>
 

@@ -352,7 +352,7 @@ function BouquetStudioInner({
 
       try {
         const wrapImg = await loadHtmlImage(wrap.image);
-        ctx.drawImage(wrapImg, 130, 120, 640, 740);
+        ctx.drawImage(wrapImg, 70, 30, 760, 840);
       } catch {
         // Ignore if wrap fails
       }
@@ -361,7 +361,7 @@ function BouquetStudioInner({
         const bushSrc =
           mode === "gold" ? greenery.goldImage : greenery.colorImage;
         const bushImg = await loadHtmlImage(bushSrc);
-        ctx.drawImage(bushImg, 120, 70, 660, 760);
+        ctx.drawImage(bushImg, 95, 55, 710, 800);
       } catch {
         // Ignore
       }
@@ -376,11 +376,11 @@ function BouquetStudioInner({
         try {
           const flImg = await loadHtmlImage(src);
           ctx.save();
-          const cx = 450 + slot.x * 6.5;
-          const cy = 80 + slot.y * 7.8;
+          const cx = 450 + slot.x * 7.6;
+          const cy = 65 + slot.y * 8.4;
           ctx.translate(cx, cy);
           ctx.rotate((slot.rotate * Math.PI) / 180);
-          const sz = 210 * slot.scale;
+          const sz = 235 * slot.scale;
           ctx.drawImage(flImg, -sz / 2, -sz / 2, sz, sz);
           ctx.restore();
         } catch {
@@ -1132,6 +1132,7 @@ function BouquetStudioInner({
               youtubeUrl={draft.youtubeUrl}
               photos={draft.photos}
               voiceNoteDataUrl={draft.voiceNoteDataUrl}
+              tuckUnderBouquet
             />
           </div>
 
