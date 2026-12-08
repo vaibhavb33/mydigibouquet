@@ -57,18 +57,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Digital Bouquet — Create & Send Virtual Flower Bouquets Online",
+    default: "MyDigibouquet — Create & Send Virtual Flower Bouquets Online",
     template: "%s",
   },
   description:
-    "Create and send a custom digital bouquet online for free. Pick 6 to 11 flowers, choose greenery, wrap, envelope, music, and a handwritten letter with an instant shareable link.",
+    "Create and send a custom digital bouquet online for free at mydigibouquet.com. Pick 6 to 11 flowers, choose greenery, wrap, envelope, music, and a handwritten letter with an instant shareable link.",
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   icons: {
-    icon: "/logo.webp",
-    apple: "/logo.webp",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",

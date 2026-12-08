@@ -40,8 +40,8 @@ export default function AboutPage() {
       <div className="surface-card rounded-[2rem] p-7 sm:p-10">
         <div className="flex flex-col items-center text-center">
           <Image
-            src="/logo.webp"
-            alt="Digital Bouquet emblem"
+            src="/brand-logo.svg"
+            alt="MyDigibouquet emblem"
             width={72}
             height={72}
             className="h-16 w-16 object-contain"

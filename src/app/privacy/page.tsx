@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-sm text-[#4a3629]/75">
-          Last updated: December 2026 &middot; Contact: support@digitalbouquet.org
+          Last updated: December 2026 &middot; Contact: support@mydigibouquet.com
         </p>
         <section className="space-y-2 text-sm leading-relaxed text-[#4a3629]/85">
           <h2 className="font-display text-2xl font-semibold text-[#1f1a17]">

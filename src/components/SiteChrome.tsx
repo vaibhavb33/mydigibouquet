@@ -50,15 +50,15 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               aria-label="Digital Bouquet Home"
             >
               <Image
-                src="/logo.webp"
-                alt="Digital Bouquet logo"
+                src="/brand-logo.svg"
+                alt="MyDigibouquet logo"
                 width={38}
                 height={38}
                 className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 sm:h-9 sm:w-9"
                 priority
               />
               <span className="font-script text-xl text-[#467444] whitespace-nowrap sm:text-2xl">
-                Digital Bouquet
+                MyDigibouquet
               </span>
             </Link>
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -91,18 +91,18 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           <Link
             href="/"
             className="inline-flex items-center gap-2.5 group"
-            aria-label="Digital Bouquet Home"
+            aria-label="MyDigibouquet Home"
           >
             <Image
-              src="/logo.webp"
-              alt="Digital Bouquet floral emblem"
+              src="/brand-logo.svg"
+              alt="MyDigibouquet floral emblem"
               width={40}
               height={40}
               className="h-10 w-10 object-contain transition-transform group-hover:scale-105"
               priority
             />
             <span className="font-script text-2xl sm:text-[1.75rem] text-[#467444] leading-none whitespace-nowrap">
-              Digital Bouquet
+              MyDigibouquet
             </span>
           </Link>
 
@@ -193,24 +193,25 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <div className="max-w-sm">
               <Link href="/" className="inline-flex items-center gap-2.5">
                 <Image
-                  src="/logo.webp"
-                  alt="Digital Bouquet"
+                  src="/brand-logo.svg"
+                  alt="MyDigibouquet"
                   width={34}
                   height={34}
                   className="h-8 w-8 object-contain"
                 />
                 <span className="font-script text-2xl text-[#467444]">
-                  Digital Bouquet
+                  MyDigibouquet
                 </span>
               </Link>
               <p className="mt-3 text-sm text-[#4a3629]/80">
                 Mindful virtual flower bouquets, handwritten digital letters, and
-                interactive birthday cakes—made for softer digital gestures that
-                never wilt.
+                interactive birthday cakes at{" "}
+                <span className="font-semibold text-[#467444]">mydigibouquet.com</span>
+                —made for softer digital gestures that never wilt.
               </p>
               <p className="mt-4 text-xs text-[#4a3629]/65">
-                Copyright &copy; {new Date().getFullYear()} Digital Bouquet. All
-                rights reserved.
+                Copyright &copy; {new Date().getFullYear()} MyDigibouquet
+                (mydigibouquet.com). All rights reserved.
               </p>
             </div>
 

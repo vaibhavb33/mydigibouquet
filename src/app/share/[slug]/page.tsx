@@ -19,7 +19,7 @@ export async function generateMetadata({
 
   if (!creation) {
     return buildMetadata({
-      title: "Shared Digibouquet | Digital Bouquet",
+      title: "Shared Digibouquet | MyDigibouquet",
       description: "Open a personalized digital flower bouquet and handwritten card.",
       path: `/share/${slug}`,
       noIndex: true,
@@ -27,7 +27,7 @@ export async function generateMetadata({
   }
 
   const label = creation.kind === "cake" ? "Virtual Cake" : "Digibouquet";
-  const title = `${creation.sender} sent a ${label} to ${creation.recipient} | Digital Bouquet`;
+  const title = `${creation.sender} sent a ${label} to ${creation.recipient} | MyDigibouquet`;
   const description = `Open your personalized ${label.toLowerCase()} and handwritten card from ${creation.sender}.`;
 
   return buildMetadata({

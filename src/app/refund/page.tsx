@@ -23,7 +23,7 @@ export default function RefundPage() {
           Refund Policy
         </h1>
         <p className="text-sm text-[#4a3629]/75">
-          Last updated: December 2026 &middot; Support: support@digitalbouquet.org
+          Last updated: December 2026 &middot; Support: support@mydigibouquet.com
         </p>
         <section className="space-y-2 text-sm leading-relaxed text-[#4a3629]/85">
           <h2 className="font-display text-2xl font-semibold text-[#1f1a17]">
@@ -44,10 +44,10 @@ export default function RefundPage() {
             For any billing, credit, or technical question regarding Digital
             Bouquet, please contact{" "}
             <a
-              href="mailto:support@digitalbouquet.org"
+              href="mailto:support@mydigibouquet.com"
               className="text-[#467444] underline"
             >
-              support@digitalbouquet.org
+              support@mydigibouquet.com
             </a>
             .
           </p>

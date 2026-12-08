@@ -386,7 +386,7 @@ function BouquetStudioInner({
       ctx.textAlign = "center";
       ctx.fillText(
         `For ${draft.recipient || "Someone Special"} — from ${
-          draft.sender || "Digital Bouquet"
+          draft.sender || "MyDigibouquet"
         }`,
         450,
         960
@@ -395,7 +395,7 @@ function BouquetStudioInner({
       const url = canvas.toDataURL("image/png");
       const a = document.createElement("a");
       a.href = url;
-      a.download = `digital-bouquet-${mode}.png`;
+      a.download = `mydigibouquet-${mode}.png`;
       a.click();
     } finally {
       setExportingPng(false);

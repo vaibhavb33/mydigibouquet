@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Digital Bouquet";
+export const SITE_NAME = "MyDigibouquet";
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://digitalbouquet.org";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://mydigibouquet.com";
 
 export interface SeoMetadataInput {
   title: string;
@@ -80,10 +80,10 @@ export function organizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
-    alternateName: "Digibouquet",
+    alternateName: "MyDigibouquet — Digital Bouquet",
     url: SITE_URL,
-    logo: `${SITE_URL}/logo.webp`,
-    email: "support@digitalbouquet.org",
+    logo: `${SITE_URL}/brand-logo.svg`,
+    email: "support@mydigibouquet.com",
     description:
       "Create and share custom digital flower bouquets, handwritten greeting cards, photo memories, and interactive virtual birthday cakes online.",
   };
@@ -172,7 +172,7 @@ export function articleJsonLd({
       name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/logo.webp`,
+        url: `${SITE_URL}/brand-logo.svg`,
       },
     },
   };

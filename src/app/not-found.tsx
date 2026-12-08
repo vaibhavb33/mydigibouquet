@@ -6,8 +6,8 @@ export default function NotFoundPage() {
     <div className="mx-auto max-w-lg px-4 py-16 text-center">
       <div className="surface-card rounded-3xl p-8">
         <Image
-          src="/logo.webp"
-          alt="Digital Bouquet"
+          src="/brand-logo.svg"
+          alt="MyDigibouquet"
           width={64}
           height={64}
           className="mx-auto h-14 w-14 object-contain"

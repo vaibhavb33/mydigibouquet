@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgBadge" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4f8f1"/>
+      <stop offset="100%" stop-color="#e3eee0"/>
+    </linearGradient>
+    <linearGradient id="goldRibbon" x1="36" y1="76" x2="92" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8b97a"/>
+      <stop offset="100%" stop-color="#b8924d"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="48" y1="22" x2="80" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ea7d66"/>
+      <stop offset="100%" stop-color="#c9523b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft botanical circular seal -->
+  <circle cx="64" cy="64" r="58" fill="url(#bgBadge)" stroke="#467444" stroke-width="3"/>
+  <circle cx="64" cy="64" r="52" stroke="#c8a96e" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.75"/>
+
+  <!-- Left & right botanical foliage leaves -->
+  <path d="M64 82 C44 74, 30 56, 30 38 C44 40, 56 54, 62 72 Z" fill="#5f855d"/>
+  <path d="M64 82 C84 74, 98 56, 98 38 C84 40, 72 54, 66 72 Z" fill="#467444"/>
+  <path d="M64 78 C50 64, 42 46, 46 28 C58 34, 63 50, 64 70 Z" fill="#779b73"/>
+  <path d="M64 78 C78 64, 86 46, 82 28 C70 34, 65 50, 64 70 Z" fill="#5a8057"/>
+
+  <!-- Side blooms -->
+  <circle cx="42" cy="48" r="11" fill="#f2b8a2" stroke="#3a2a1a" stroke-width="1.4"/>
+  <circle cx="42" cy="48" r="4.5" fill="#fda10d"/>
+  <circle cx="86" cy="48" r="11" fill="#f7d478" stroke="#3a2a1a" stroke-width="1.4"/>
+  <circle cx="86" cy="48" r="4.5" fill="#b74f38"/>
+
+  <!-- Center focal rose -->
+  <circle cx="64" cy="40" r="16" fill="url(#roseGrad)" stroke="#3a2a1a" stroke-width="1.5"/>
+  <path d="M56 38 C59 32, 69 32, 72 38 C71 45, 57 46, 56 38 Z" fill="#f5a290" opacity="0.85"/>
+  <path d="M60 39 C62 36, 66 36, 68 39 C67 42, 61 42, 60 39 Z" fill="#fffaf2" opacity="0.65"/>
+
+  <!-- Cream envelope pocket with gold seal -->
+  <rect x="34" y="68" width="60" height="38" rx="6" fill="#fffaf2" stroke="#3a2a1a" stroke-width="2"/>
+  <path d="M35 70 L64 90 L93 70" fill="none" stroke="#467444" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="88" r="6.5" fill="url(#goldRibbon)" stroke="#3a2a1a" stroke-width="1.2"/>
+</svg>
