@@ -146,6 +146,7 @@ function BouquetStudioInner({
   const [voiceError, setVoiceError] = useState("");
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const shareBoxRef = useRef<HTMLDivElement | null>(null);
 
   const updateDraft = (updater: (prev: BouquetDraft) => BouquetDraft) => {
     setDraft((prev) => {
@@ -320,6 +321,12 @@ function BouquetStudioInner({
         } catch {
           // Link still succeeded even if QR preview fails
         }
+        window.setTimeout(() => {
+          shareBoxRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }, 80);
       }
     } catch {
       setShareError("Network error while creating share link.");
@@ -1129,7 +1136,10 @@ function BouquetStudioInner({
           </div>
 
           {/* Share Controls */}
-          <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4 sm:mt-8 sm:p-5">
+          <div
+            ref={shareBoxRef}
+            className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4 sm:mt-8 sm:p-5"
+          >
             {draft.bloomIds.length < 6 ? (
               <div className="text-center space-y-3">
                 <p className="text-sm font-medium text-[#c74f3a]">
@@ -1139,7 +1149,7 @@ function BouquetStudioInner({
                 <button
                   type="button"
                   onClick={() => router.push(`/create/${mode}/flowers`)}
-                  className={`btn-pill btn-pill-roomy ${
+                  className={`hidden sm:inline-flex btn-pill btn-pill-roomy ${
                     mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
                   }`}
                 >
@@ -1171,7 +1181,7 @@ function BouquetStudioInner({
                   type="button"
                   onClick={handleCreateLink}
                   disabled={creatingLink}
-                  className={`btn-pill btn-pill-roomy w-full sm:w-auto ${
+                  className={`hidden sm:inline-flex btn-pill btn-pill-roomy sm:w-auto ${
                     mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
                   }`}
                 >
@@ -1296,6 +1306,58 @@ function BouquetStudioInner({
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               {exportingPng ? "Exporting..." : "Export PNG Keepsake"}
             </button>
+          </div>
+
+          {/* Sticky Mobile Generate / Share Bar */}
+          <div className="sticky bottom-0 z-30 -mx-4 mt-6 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:hidden">
+            {draft.bloomIds.length < 6 ? (
+              <button
+                type="button"
+                onClick={() => router.push(`/create/${mode}/flowers`)}
+                className={`btn-pill btn-pill-roomy w-full ${
+                  mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
+                }`}
+              >
+                Pick Flowers (Step 1)
+              </button>
+            ) : !shareUrl ? (
+              <button
+                type="button"
+                onClick={handleCreateLink}
+                disabled={creatingLink}
+                className={`btn-pill btn-pill-roomy w-full ${
+                  mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
+                }`}
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                {creatingLink ? "Generating Link..." : "Create Link"}
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(shareUrl);
+                    setCopiedLink(true);
+                    window.setTimeout(() => setCopiedLink(false), 2000);
+                  }}
+                  className={`btn-pill btn-pill-roomy ${
+                    mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
+                  }`}
+                >
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  {copiedLink ? "Copied!" : "Copy Link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQrOpen(true)}
+                  className="btn-pill btn-pill-roomy btn-pill-outline"
+                >
+                  <QrCode className="h-4 w-4" aria-hidden="true" />
+                  Show QR
+                </button>
+              </div>
+            )}
           </div>
         </section>
       )}

@@ -505,7 +505,7 @@ export function VirtualCakeStudio() {
                 type="button"
                 onClick={handleCreateCakeLink}
                 disabled={creating}
-                className="btn-pill btn-pill-roomy btn-pill-primary"
+                className="hidden sm:inline-flex btn-pill btn-pill-roomy btn-pill-primary"
               >
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {creating ? "Generating Link..." : "Create Cake Share Link"}
@@ -583,6 +583,44 @@ export function VirtualCakeStudio() {
                       </div>
                     </div>
                   )}
+                </div>
+              )}
+            </div>
+
+            {/* Sticky Mobile Generate / Share Bar */}
+            <div className="sticky bottom-0 z-30 -mx-4 mt-6 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:hidden">
+              {!shareUrl ? (
+                <button
+                  type="button"
+                  onClick={handleCreateCakeLink}
+                  disabled={creating}
+                  className="btn-pill btn-pill-roomy btn-pill-primary w-full"
+                >
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                  {creating ? "Generating Link..." : "Create Cake Share Link"}
+                </button>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(shareUrl);
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 2000);
+                    }}
+                    className="btn-pill btn-pill-roomy btn-pill-primary"
+                  >
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    {copied ? "Copied!" : "Copy Link"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQrOpen(true)}
+                    className="btn-pill btn-pill-roomy btn-pill-outline"
+                  >
+                    <QrCode className="h-4 w-4" aria-hidden="true" />
+                    Show QR
+                  </button>
                 </div>
               )}
             </div>
