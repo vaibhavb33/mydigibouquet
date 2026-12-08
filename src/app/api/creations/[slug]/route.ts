@@ -13,7 +13,7 @@ export async function GET(
     return NextResponse.json({ error: "Creation not found." }, { status: 404 });
   }
 
-  if (item.kind === "bouquet" && item.pinHash) {
+  if (item.pinHash) {
     return NextResponse.json({
       slug: item.slug,
       kind: item.kind,
@@ -42,7 +42,7 @@ export async function POST(
     return NextResponse.json({ error: "Creation not found." }, { status: 404 });
   }
 
-  if (item.kind === "bouquet" && item.pinHash) {
+  if (item.pinHash) {
     const attempt = typeof body.pin === "string" ? body.pin : "";
     if (!attempt || hashPin(attempt) !== item.pinHash) {
       return NextResponse.json({ error: "Incorrect PIN." }, { status: 403 });
@@ -50,11 +50,7 @@ export async function POST(
   }
 
   // Strip pinHash before sending to client
-  if (item.kind === "bouquet") {
-    const safeItem = { ...item };
-    delete safeItem.pinHash;
-    return NextResponse.json({ locked: false, item: safeItem });
-  }
-
-  return NextResponse.json({ locked: false, item });
+  const safeItem = { ...item };
+  delete safeItem.pinHash;
+  return NextResponse.json({ locked: false, item: safeItem });
 }

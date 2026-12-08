@@ -65,12 +65,8 @@ export default async function ShareSlugPage({
     );
   }
 
-  const isLocked = raw.kind === "bouquet" && Boolean(raw.pinHash);
-  const safeCreation = isLocked
-    ? null
-    : raw.kind === "bouquet"
-    ? { ...raw, pinHash: undefined }
-    : raw;
+  const isLocked = Boolean(raw.pinHash);
+  const safeCreation = isLocked ? null : { ...raw, pinHash: undefined };
 
   return (
     <ShareRecipientView

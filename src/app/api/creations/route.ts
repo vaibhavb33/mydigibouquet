@@ -37,16 +37,41 @@ export async function POST(req: NextRequest) {
     let saved: SharedCreation;
 
     if (kind === "cake") {
+      const rawPin = typeof body.pin === "string" ? body.pin.trim() : "";
       const cake: SavedCake = {
         slug,
         kind: "cake",
         cakeId: String(body.cakeId || "strawberry-cream"),
+        candleType: body.candleType === "number" ? "number" : "classic",
+        candleStyle:
+          body.candleStyle === "spiral" ||
+          body.candleStyle === "polka" ||
+          body.candleStyle === "two-tone"
+            ? body.candleStyle
+            : "plain",
+        candleColor: String(body.candleColor || "pink"),
         candleCount: Math.min(12, Math.max(1, Number(body.candleCount) || 5)),
+        candleDigits:
+          typeof body.candleDigits === "string"
+            ? body.candleDigits.replace(/\D/g, "").slice(0, 2)
+            : undefined,
         recipient: String(body.recipient || "Happy Birthday!").slice(0, 80),
-        message: String(body.message || "").slice(0, 1200),
+        message: String(body.message || "").slice(0, 1500),
         sender: String(body.sender || "Warmest Wishes").slice(0, 80),
         envelopeId: String(body.envelopeId || "birthday"),
         musicId: String(body.musicId || "glow"),
+        youtubeUrl:
+          typeof body.youtubeUrl === "string"
+            ? body.youtubeUrl.slice(0, 200)
+            : undefined,
+        photos: Array.isArray(body.photos)
+          ? body.photos.filter((p: unknown) => typeof p === "string").slice(0, 5)
+          : undefined,
+        voiceNoteDataUrl:
+          typeof body.voiceNoteDataUrl === "string"
+            ? body.voiceNoteDataUrl
+            : undefined,
+        pinHash: rawPin ? hashPin(rawPin) : undefined,
         createdAt,
       };
       saved = saveCreation(cake);

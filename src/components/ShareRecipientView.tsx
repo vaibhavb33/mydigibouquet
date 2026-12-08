@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Check, Copy, Flame, Lock, Sparkles } from "lucide-react";
+import { Check, Copy, Lock } from "lucide-react";
 import { BouquetCanvas } from "@/components/BouquetCanvas";
+import { CakeWishStage } from "@/components/cake/CakeWishStage";
 import { EnvelopeCardViewer } from "@/components/EnvelopeCardViewer";
-import { VIRTUAL_CAKES } from "@/data/bouquet-data";
 import type { SavedBouquet, SavedCake, SharedCreation } from "@/lib/bouquet-store";
 
 export function ShareRecipientView({
@@ -30,7 +29,6 @@ export function ShareRecipientView({
   const [pinError, setPinError] = useState("");
   const [unlocking, setUnlocking] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [candlesLit, setCandlesLit] = useState(true);
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,8 +123,6 @@ export function ShareRecipientView({
 
   if (creation.kind === "cake") {
     const cakeItem: SavedCake = creation;
-    const cakeMeta =
-      VIRTUAL_CAKES.find((c) => c.id === cakeItem.cakeId) ?? VIRTUAL_CAKES[0];
 
     return (
       <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:px-6">
@@ -137,54 +133,16 @@ export function ShareRecipientView({
           Send a Virtual Birthday Cake for someone special
         </h1>
 
-        <div className="surface-card mt-8 rounded-[2rem] p-6 sm:p-10">
-          <div className="relative mx-auto flex max-w-xs flex-col items-center pt-10">
-            {/* Candles Row */}
-            <div className="relative z-10 -mb-6 flex items-end justify-center gap-3">
-              {Array.from({ length: cakeItem.candleCount }).map((_, idx) => (
-                <div key={idx} className="flex flex-col items-center">
-                  {candlesLit ? (
-                    <span
-                      className="animate-flame mb-0.5 inline-block h-4 w-2.5 rounded-full bg-gradient-to-t from-[#fda10d] via-[#ffd166] to-white shadow-[0_0_12px_#fda10d]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <span className="mb-0.5 inline-block h-4 w-1 rounded-full bg-gray-400/50" />
-                  )}
-                  <span className="h-8 w-2 rounded-sm bg-gradient-to-b from-[#fff3d6] to-[#d8674d] border border-[#4a3629]/15" />
-                </div>
-              ))}
-            </div>
-
-            <Image
-              src={cakeMeta.image}
-              alt={cakeMeta.name}
-              width={280}
-              height={240}
-              className="h-56 w-auto object-contain drop-shadow-lg"
-              priority
-            />
-          </div>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setCandlesLit((prev) => !prev)}
-              className="btn-pill btn-pill-compact btn-pill-primary-gold"
-            >
-              {candlesLit ? (
-                <>
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Blow out candles
-                </>
-              ) : (
-                <>
-                  <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                  Relight candles
-                </>
-              )}
-            </button>
-          </div>
+        <div className="surface-card mt-8 rounded-[2rem] p-5 sm:p-10">
+          <CakeWishStage
+            cakeId={cakeItem.cakeId}
+            candleType={cakeItem.candleType}
+            candleStyle={cakeItem.candleStyle}
+            candleColor={cakeItem.candleColor}
+            candleCount={cakeItem.candleCount}
+            candleDigits={cakeItem.candleDigits}
+            size="md"
+          />
 
           <div className="mt-6">
             <EnvelopeCardViewer
@@ -193,6 +151,9 @@ export function ShareRecipientView({
               message={cakeItem.message}
               sender={cakeItem.sender}
               musicId={cakeItem.musicId}
+              youtubeUrl={cakeItem.youtubeUrl}
+              photos={cakeItem.photos}
+              voiceNoteDataUrl={cakeItem.voiceNoteDataUrl}
             />
           </div>
         </div>
@@ -216,7 +177,7 @@ export function ShareRecipientView({
             )}
           </button>
           <Link
-            href="/virtual-cake/create"
+            href="/virtual-cake/create/cake"
             className="btn-pill btn-pill-roomy btn-pill-primary"
           >
             Send a cake for someone you love

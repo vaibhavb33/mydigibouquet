@@ -1,43 +1,108 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
-import { Check, Copy, Download, Flame, QrCode, Share2, Sparkles, X } from "lucide-react";
-import { ENVELOPE_OPTIONS, MUSIC_TRACKS, VIRTUAL_CAKES } from "@/data/bouquet-data";
+import {
+  Copy,
+  Download,
+  ImagePlus,
+  Lock,
+  Mic,
+  Minus,
+  Plus,
+  QrCode,
+  RotateCcw,
+  Share2,
+  Square,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  CANDLE_COLORS,
+  CANDLE_STYLES,
+  ENVELOPE_OPTIONS,
+  MUSIC_TRACKS,
+  VIRTUAL_CAKES,
+} from "@/data/bouquet-data";
+import {
+  clearCakeDraft,
+  loadCakeDraft,
+  saveCakeDraft,
+  type CakeDraft,
+} from "@/lib/cake-draft";
+import { CakeStepper, type CakeStepKey } from "@/components/cake/CakeStepper";
+import { ThreeCakeCanvas } from "@/components/cake/ThreeCakeCanvas";
+import { CakeWishStage } from "@/components/cake/CakeWishStage";
 import { EnvelopeCardViewer } from "@/components/EnvelopeCardViewer";
 import { MusicPlayer } from "@/components/MusicPlayer";
 
-type CakeStep = 1 | 2 | 3 | 4 | 5;
+function resizeImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Read error"));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        const maxDim = 720;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas unavailable"));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
-const CAKE_STEPS = [
-  { step: 1 as CakeStep, label: "Choose Cake", shortLabel: "Cake" },
-  { step: 2 as CakeStep, label: "Candles", shortLabel: "Candles" },
-  { step: 3 as CakeStep, label: "Preview", shortLabel: "Preview" },
-  { step: 4 as CakeStep, label: "Card", shortLabel: "Card" },
-  { step: 5 as CakeStep, label: "Share", shortLabel: "Share" },
-];
+const emptySubscribe = () => () => {};
 
-export function VirtualCakeStudio() {
-  const searchParams = useSearchParams();
-  const initialCake = searchParams.get("cake") || "strawberry-cream";
-
-  const [step, setStep] = useState<CakeStep>(1);
-  const [cakeId, setCakeId] = useState(
-    VIRTUAL_CAKES.some((c) => c.id === initialCake)
-      ? initialCake
-      : "strawberry-cream"
+export function VirtualCakeStudio({ step }: { step: CakeStepKey }) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
   );
-  const [candleCount, setCandleCount] = useState(5);
-  const [candlesLit, setCandlesLit] = useState(true);
-  const [envelopeId, setEnvelopeId] = useState("birthday");
-  const [musicId, setMusicId] = useState("glow");
-  const [recipient, setRecipient] = useState("");
-  const [message, setMessage] = useState("");
-  const [sender, setSender] = useState("");
+  const searchParams = useSearchParams();
+  const cakeParam = searchParams.get("cake");
 
+  if (!isClient) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-14 text-center text-sm text-[#4a3629]/70">
+        Preparing your 3D cake studio...
+      </div>
+    );
+  }
+
+  return (
+    <VirtualCakeStudioInner
+      key={cakeParam ?? "default"}
+      step={step}
+      cakeParam={cakeParam}
+    />
+  );
+}
+
+function VirtualCakeStudioInner({
+  step,
+  cakeParam,
+}: {
+  step: CakeStepKey;
+  cakeParam: string | null;
+}) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<CakeDraft>(() => loadCakeDraft(cakeParam));
+
+  // Share step state
+  const [optionalPin, setOptionalPin] = useState("");
   const [creating, setCreating] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [networkShareUrl, setNetworkShareUrl] = useState("");
@@ -48,8 +113,108 @@ export function VirtualCakeStudio() {
   const [copied, setCopied] = useState(false);
   const [copiedLan, setCopiedLan] = useState(false);
 
+  // Voice recording state
+  const [recording, setRecording] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const shareBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const updateDraft = (updater: (prev: CakeDraft) => CakeDraft) => {
+    setDraft((prev) => {
+      const next = updater(prev);
+      saveCakeDraft(next);
+      return next;
+    });
+  };
+
+  const activeCakeId = draft.cakeId || "strawberry-cream";
   const activeCake =
-    VIRTUAL_CAKES.find((c) => c.id === cakeId) ?? VIRTUAL_CAKES[0];
+    VIRTUAL_CAKES.find((c) => c.id === activeCakeId) ?? VIRTUAL_CAKES[0];
+
+  const canJumpToStep = (target: CakeStepKey): boolean => {
+    if (target === "cake") return true;
+    if (!draft.cakeId) return false;
+    if (
+      (target === "preview" || target === "card" || target === "share") &&
+      draft.candleType === "number" &&
+      draft.candleDigits.length === 0
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  const handleDigitTap = (digit: string) => {
+    updateDraft((prev) => {
+      if (prev.candleDigits.length >= 2) return prev;
+      if (prev.candleDigits === "0") return prev;
+      return { ...prev, candleDigits: prev.candleDigits + digit };
+    });
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    const remaining = 5 - draft.photos.length;
+    const picked = files.slice(0, remaining);
+    const encoded: string[] = [];
+    for (const file of picked) {
+      try {
+        encoded.push(await resizeImageFile(file));
+      } catch {
+        // Ignore invalid files
+      }
+    }
+    if (encoded.length > 0) {
+      updateDraft((prev) => ({
+        ...prev,
+        photos: [...prev.photos, ...encoded].slice(0, 5),
+      }));
+    }
+    e.target.value = "";
+  };
+
+  const toggleVoiceRecord = async () => {
+    setVoiceError("");
+    if (recording && mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setRecording(false);
+      return;
+    }
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setVoiceError("Voice recording is not supported in this browser.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const reader = new FileReader();
+        reader.onload = () => {
+          updateDraft((prev) => ({
+            ...prev,
+            voiceNoteDataUrl: String(reader.result || ""),
+          }));
+        };
+        reader.readAsDataURL(blob);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch {
+      setVoiceError("Microphone permission was denied or unavailable.");
+    }
+  };
 
   const handleCreateCakeLink = async () => {
     setShareError("");
@@ -60,15 +225,24 @@ export function VirtualCakeStudio() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "cake",
-          cakeId,
-          candleCount,
-          envelopeId,
-          musicId,
-          recipient: recipient || "Happy Birthday!",
+          cakeId: activeCakeId,
+          candleType: draft.candleType,
+          candleStyle: draft.candleStyle,
+          candleColor: draft.candleColor,
+          candleCount: draft.candleCount,
+          candleDigits:
+            draft.candleType === "number" ? draft.candleDigits : undefined,
+          envelopeId: draft.envelopeId,
+          musicId: draft.musicId,
+          recipient: draft.recipient || "Happy Birthday!",
           message:
-            message ||
-            "Make a wish and blow out the candles—wishing you a bright year ahead!",
-          sender: sender || "Warmest Wishes",
+            draft.message ||
+            "Make a wish and light the candles—wishing you a bright year ahead!",
+          sender: draft.sender || "Warmest Wishes",
+          youtubeUrl: draft.youtubeUrl || undefined,
+          photos: draft.photos,
+          voiceNoteDataUrl: draft.voiceNoteDataUrl || undefined,
+          pin: optionalPin.trim() || undefined,
         }),
       });
       const data = await res.json();
@@ -81,7 +255,9 @@ export function VirtualCakeStudio() {
             : data.url;
         setShareUrl(resolvedUrl);
         setSharePath(data.sharePath || `/share/${data.slug}`);
-        setNetworkShareUrl(typeof data.networkUrl === "string" ? data.networkUrl : "");
+        setNetworkShareUrl(
+          typeof data.networkUrl === "string" ? data.networkUrl : ""
+        );
         try {
           const qrTarget =
             typeof data.networkUrl === "string" && data.networkUrl
@@ -94,8 +270,14 @@ export function VirtualCakeStudio() {
           });
           setQrDataUrl(qr);
         } catch {
-          // Ignore QR failure; link still displays
+          // Link still succeeded
         }
+        window.setTimeout(() => {
+          shareBoxRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }, 80);
       }
     } catch {
       setShareError("Network error while creating cake link.");
@@ -104,403 +286,805 @@ export function VirtualCakeStudio() {
     }
   };
 
+  const handleExportCakePng = () => {
+    const webglCanvas = document.querySelector("canvas");
+    if (webglCanvas) {
+      const out = document.createElement("canvas");
+      out.width = 900;
+      out.height = 980;
+      const ctx = out.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#edede9";
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(webglCanvas, 90, 40, 720, 720);
+        ctx.fillStyle = "#3a2a1a";
+        ctx.font = "italic 34px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `For ${draft.recipient || "Someone Special"} — from ${
+            draft.sender || "MyDigibouquet"
+          }`,
+          450,
+          870
+        );
+        const a = document.createElement("a");
+        a.href = out.toDataURL("image/png");
+        a.download = `mydigibouquet-cake-${activeCakeId}.png`;
+        a.click();
+      }
+    }
+  };
+
+  const lineCount = (draft.message || "").split("\n").length;
+
   return (
-    <div className="mx-auto max-w-5xl px-3 pb-12 sm:px-6 sm:pb-16">
-      {/* 5-step Cake Stepper */}
-      <nav aria-label="Virtual Cake Steps" className="mx-auto max-w-2xl px-1 py-4 sm:px-2 sm:py-6">
-        <ol className="flex items-center justify-between gap-1 sm:gap-2">
-          {CAKE_STEPS.map((s, idx) => {
-            const active = s.step === step;
-            const done = s.step < step;
-            return (
-              <li key={s.step} className="flex flex-1 items-center">
+    <div className="mx-auto max-w-6xl px-3 pb-10 sm:px-6 sm:pb-16">
+      <CakeStepper currentStep={step} canJumpToStep={canJumpToStep} />
+
+      {/* STEP 1: CHOOSE CAKE */}
+      {step === "cake" && (
+        <section className="surface-card rounded-3xl p-4 sm:p-8">
+          <div className="text-center">
+            <h1 className="sr-only">Choose Your Virtual Birthday Cake</h1>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
+              Step 1 of 5 &middot; Pick a 3D Cake
+            </p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            {VIRTUAL_CAKES.map((cake) => {
+              const selected = draft.cakeId === cake.id;
+              return (
                 <button
+                  key={cake.id}
                   type="button"
-                  onClick={() => setStep(s.step)}
-                  className="flex flex-1 flex-col items-center gap-1 text-center"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    updateDraft((prev) => ({ ...prev, cakeId: cake.id }))
+                  }
+                  className={`flex flex-col items-center rounded-2xl p-3 text-center transition sm:p-4 ${
+                    selected
+                      ? "bg-[#e8eddf] ring-1 ring-[#5f6f5955] shadow-xs"
+                      : "border border-[#4a3629]/10 bg-[#fffcf6] hover:border-[#467444]/40"
+                  }`}
                 >
-                  <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold sm:h-8 sm:w-8 sm:text-xs ${
-                      active
-                        ? "bg-[#467444] text-white ring-4 ring-[#467444]/15"
-                        : done
-                        ? "bg-[#5f855d] text-white"
-                        : "bg-[#c2d5bf] text-[#567653]"
-                    }`}
-                  >
-                    {done ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" /> : s.step}
-                  </span>
-                  <span
-                    className={`text-[9px] uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.14em] ${
-                      active ? "font-bold text-[#3d673c]" : "text-[#567653]"
-                    }`}
-                  >
-                    <span className="sm:hidden">{s.shortLabel}</span>
-                    <span className="hidden sm:inline">{s.label}</span>
-                  </span>
-                </button>
-                {idx < CAKE_STEPS.length - 1 && (
-                  <div
-                    aria-hidden="true"
-                    className={`-mt-4 h-[2px] flex-1 sm:-mt-5 ${
-                      done ? "bg-[#5f855d]" : "bg-[#97b894]/60"
-                    }`}
+                  <ThreeCakeCanvas
+                    cakeId={cake.id}
+                    interactive={false}
+                    size="card"
                   />
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <div className="surface-card rounded-3xl p-4 sm:p-10">
-        {step === 1 && (
-          <div>
-            <div className="text-center">
-              <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
-                Choose your birthday cake
-              </h1>
-              <p className="mt-1.5 text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
-                Select one of five artisan cake flavors to anchor your celebration.
-              </p>
-            </div>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-5">
-              {VIRTUAL_CAKES.map((cake) => {
-                const selected = cake.id === cakeId;
-                return (
-                  <button
-                    key={cake.id}
-                    type="button"
-                    onClick={() => setCakeId(cake.id)}
-                    className={`rounded-2xl border p-3 text-center transition sm:p-4 ${
-                      selected
-                        ? "border-[#467444] bg-[#f4f8f2] ring-2 ring-[#467444]/20"
-                        : "border-[#4a3629]/12 bg-[#fffcf6]"
-                    }`}
-                  >
-                    <Image
-                      src={cake.image}
-                      alt={cake.name}
-                      width={150}
-                      height={140}
-                      className="mx-auto h-24 w-auto object-contain sm:h-32"
-                    />
-                    <span className="mt-2.5 block font-display text-lg font-semibold text-[#1f1a17] sm:mt-3 sm:text-xl">
-                      {cake.name}
+                  <span className="mt-2 font-display text-xl font-semibold text-[#1f1a17]">
+                    {cake.name}
+                  </span>
+                  {selected && (
+                    <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#467444]">
+                      Selected
                     </span>
-                    <span className="mt-1 block text-[11px] text-[#4a3629]/75 line-clamp-2">
-                      {cake.flavor}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-6 flex justify-end border-t border-[#4a3629]/10 pt-5 sm:mt-8 sm:pt-6">
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="btn-pill btn-pill-roomy btn-pill-primary w-full sm:w-auto"
-              >
-                Next: Add Candles
-              </button>
-            </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        {step === 2 && (
-          <div className="text-center">
-            <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
-              Set the candles
-            </h1>
-            <p className="mt-2 text-sm text-[#4a3629]/80">
-              Choose between 1 and 12 glowing candles on top of your{" "}
-              {activeCake.name}.
-            </p>
-
-            <div className="mx-auto mt-8 flex max-w-xs flex-col items-center pt-8">
-              <div className="relative z-10 -mb-6 flex items-end justify-center gap-2.5">
-                {Array.from({ length: candleCount }).map((_, idx) => (
-                  <div key={idx} className="flex flex-col items-center">
-                    <span className="animate-flame mb-0.5 inline-block h-4 w-2.5 rounded-full bg-gradient-to-t from-[#fda10d] via-[#ffd166] to-white shadow-[0_0_10px_#fda10d]" />
-                    <span className="h-8 w-2 rounded-sm bg-gradient-to-b from-[#fff3d6] to-[#d8674d]" />
-                  </div>
-                ))}
-              </div>
-              <Image
-                src={activeCake.image}
-                alt={activeCake.name}
-                width={260}
-                height={220}
-                className="h-52 w-auto object-contain"
-              />
-            </div>
-
-            <div className="mx-auto mt-6 max-w-xs">
-              <label
-                htmlFor="candle-range"
-                className="text-xs font-bold uppercase tracking-[0.18em] text-[#467444]"
-              >
-                {candleCount} {candleCount === 1 ? "Candle" : "Candles"}
-              </label>
-              <input
-                id="candle-range"
-                type="range"
-                min={1}
-                max={12}
-                value={candleCount}
-                onChange={(e) => setCandleCount(Number(e.target.value))}
-                className="mt-2 w-full accent-[#467444]"
-              />
-            </div>
-
-            <div className="mt-8 flex justify-between border-t border-[#4a3629]/10 pt-6">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="btn-pill btn-pill-roomy btn-pill-outline"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(3)}
-                className="btn-pill btn-pill-roomy btn-pill-primary"
-              >
-                Next: Preview Cake
-              </button>
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="text-center">
-            <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
-              Preview &amp; test the candles
-            </h1>
-            <p className="mt-2 text-sm text-[#4a3629]/80">
-              Try blowing out the candles just like your recipient will.
-            </p>
-
-            <div className="mx-auto mt-8 flex max-w-xs flex-col items-center pt-8">
-              <div className="relative z-10 -mb-6 flex items-end justify-center gap-2.5">
-                {Array.from({ length: candleCount }).map((_, idx) => (
-                  <div key={idx} className="flex flex-col items-center">
-                    {candlesLit ? (
-                      <span className="animate-flame mb-0.5 inline-block h-4 w-2.5 rounded-full bg-gradient-to-t from-[#fda10d] via-[#ffd166] to-white shadow-[0_0_10px_#fda10d]" />
-                    ) : (
-                      <span className="mb-0.5 inline-block h-4 w-1 rounded-full bg-gray-400/50" />
-                    )}
-                    <span className="h-8 w-2 rounded-sm bg-gradient-to-b from-[#fff3d6] to-[#d8674d]" />
-                  </div>
-                ))}
-              </div>
-              <Image
-                src={activeCake.image}
-                alt={activeCake.name}
-                width={260}
-                height={220}
-                className="h-52 w-auto object-contain"
-              />
-            </div>
-
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
             <button
               type="button"
-              onClick={() => setCandlesLit((prev) => !prev)}
-              className="mt-5 btn-pill btn-pill-compact btn-pill-primary-gold"
+              disabled
+              className="btn-pill btn-pill-roomy btn-pill-outline"
             >
-              {candlesLit ? (
+              Back
+            </button>
+            <button
+              type="button"
+              disabled={!draft.cakeId}
+              onClick={() => router.push("/virtual-cake/create/candles")}
+              className="btn-pill btn-pill-roomy btn-pill-primary flex-1 sm:flex-initial"
+            >
+              Next
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* STEP 2: CANDLES */}
+      {step === "candles" && (
+        <section className="surface-card rounded-3xl p-4 sm:p-8">
+          <h1 className="sr-only">Customize Your Cake Candles</h1>
+
+          <div className="grid items-center gap-6 lg:grid-cols-12">
+            {/* Live 3D Cake Preview */}
+            <div className="flex flex-col items-center rounded-3xl bg-[#f7f4ec] p-4 lg:col-span-6">
+              <ThreeCakeCanvas
+                cakeId={activeCakeId}
+                candleType={draft.candleType}
+                candleStyle={draft.candleStyle}
+                candleColor={draft.candleColor}
+                candleCount={draft.candleCount}
+                candleDigits={draft.candleDigits}
+                size="md"
+              />
+              <p className="mt-1 text-xs text-[#4a3629]/70">
+                {activeCake.name} &middot; Drag cake to rotate
+              </p>
+            </div>
+
+            {/* Candle Controls */}
+            <div className="space-y-6 lg:col-span-6">
+              {/* Candle Type */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                  Candle Type
+                </h2>
+                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    aria-pressed={draft.candleType === "classic"}
+                    onClick={() =>
+                      updateDraft((prev) => ({ ...prev, candleType: "classic" }))
+                    }
+                    className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                      draft.candleType === "classic"
+                        ? "border-[#467444] bg-[#467444] text-white"
+                        : "border-[#4a3629]/15 bg-[#fffcf6] text-[#3a2a1a]"
+                    }`}
+                  >
+                    Classic Candles
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={draft.candleType === "number"}
+                    onClick={() =>
+                      updateDraft((prev) => ({ ...prev, candleType: "number" }))
+                    }
+                    className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                      draft.candleType === "number"
+                        ? "border-[#467444] bg-[#467444] text-white"
+                        : "border-[#4a3629]/15 bg-[#fffcf6] text-[#3a2a1a]"
+                    }`}
+                  >
+                    Number Candles
+                  </button>
+                </div>
+              </div>
+
+              {/* Classic Options */}
+              {draft.candleType === "classic" && (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Blow out candles
-                </>
-              ) : (
-                <>
-                  <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                  Relight candles
+                  <div>
+                    <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                      Candle Style
+                    </h2>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {CANDLE_STYLES.map((st) => {
+                        const active = draft.candleStyle === st.id;
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() =>
+                              updateDraft((prev) => ({
+                                ...prev,
+                                candleStyle: st.id,
+                              }))
+                            }
+                            className={`min-h-[40px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                              active
+                                ? "border-[#467444] bg-[#e8eddf] text-[#3d673c]"
+                                : "border-[#4a3629]/15 bg-[#fffcf6] text-[#3a2a1a]"
+                            }`}
+                          >
+                            {st.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                      Quantity
+                    </h2>
+                    <div className="mt-2.5 flex items-center gap-4">
+                      <button
+                        type="button"
+                        aria-label="Fewer candles"
+                        disabled={draft.candleCount <= 1}
+                        onClick={() =>
+                          updateDraft((prev) => ({
+                            ...prev,
+                            candleCount: Math.max(1, prev.candleCount - 1),
+                          }))
+                        }
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[#4a3629]/20 bg-[#fffcf6] text-[#3a2a1a] disabled:opacity-40"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span
+                        aria-label="Number of candles"
+                        className="min-w-[2.5rem] text-center font-display text-3xl font-semibold text-[#1f1a17]"
+                      >
+                        {draft.candleCount}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="More candles"
+                        disabled={draft.candleCount >= 12}
+                        onClick={() =>
+                          updateDraft((prev) => ({
+                            ...prev,
+                            candleCount: Math.min(12, prev.candleCount + 1),
+                          }))
+                        }
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[#4a3629]/20 bg-[#fffcf6] text-[#3a2a1a] disabled:opacity-40"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                      <span className="text-xs text-[#4a3629]/70">
+                        1 to 12 candles
+                      </span>
+                    </div>
+                  </div>
                 </>
               )}
-            </button>
 
-            <div className="mt-8 flex justify-between border-t border-[#4a3629]/10 pt-6">
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="btn-pill btn-pill-roomy btn-pill-outline"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(4)}
-                className="btn-pill btn-pill-roomy btn-pill-primary"
-              >
-                Next: Write Card
-              </button>
+              {/* Number Candle Options */}
+              {draft.candleType === "number" && (
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                      Your Number
+                    </h2>
+                    <button
+                      type="button"
+                      disabled={draft.candleDigits.length === 0}
+                      onClick={() =>
+                        updateDraft((prev) => ({ ...prev, candleDigits: "" }))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#467444] disabled:opacity-40"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Clear
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center gap-3">
+                    {[0, 1].map((slot) => (
+                      <div
+                        key={slot}
+                        className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-dashed border-[#467444]/40 bg-[#fffcf6] font-display text-3xl font-semibold text-[#1f1a17]"
+                      >
+                        {draft.candleDigits[slot] ?? (
+                          <span className="text-xs font-sans text-[#4a3629]/35">
+                            {slot + 1}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-2 text-xs leading-relaxed text-[#4a3629]/75">
+                    Tap in order to build your number, up to 2 candles. A single
+                    0 is fine, but a two-digit number can&apos;t start with 0.
+                  </p>
+
+                  <div className="mt-3 grid grid-cols-5 gap-2">
+                    {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map(
+                      (digit) => {
+                        const disabled =
+                          draft.candleDigits.length >= 2 ||
+                          draft.candleDigits === "0";
+                        return (
+                          <button
+                            key={digit}
+                            type="button"
+                            disabled={disabled}
+                            aria-label={`Add number ${digit}`}
+                            onClick={() => handleDigitTap(digit)}
+                            className="h-11 rounded-xl border border-[#4a3629]/15 bg-[#fffcf6] font-display text-2xl font-semibold text-[#1f1a17] transition hover:border-[#467444] hover:bg-[#e8eddf] disabled:opacity-40"
+                          >
+                            {digit}
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Candle Color (8 swatches) */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                  Candle Color
+                </h2>
+                <div className="mt-2.5 flex flex-wrap gap-3">
+                  {CANDLE_COLORS.map((c) => {
+                    const active = draft.candleColor === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-label={c.name}
+                        aria-pressed={active}
+                        title={c.name}
+                        onClick={() =>
+                          updateDraft((prev) => ({ ...prev, candleColor: c.id }))
+                        }
+                        style={{ backgroundColor: c.hex }}
+                        className={`h-10 w-10 rounded-full border transition ${
+                          active
+                            ? "border-[#1f1a17] ring-2 ring-[#467444] ring-offset-2"
+                            : "border-[#4a3629]/25 hover:scale-105"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
-        )}
 
-        {step === 4 && (
-          <div>
-            <div className="text-center">
-              <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
-                Write your birthday card
-              </h1>
-            </div>
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
+            <button
+              type="button"
+              onClick={() => router.push("/virtual-cake/create/cake")}
+              className="btn-pill btn-pill-roomy btn-pill-outline"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              disabled={
+                draft.candleType === "number" &&
+                draft.candleDigits.length === 0
+              }
+              onClick={() => router.push("/virtual-cake/create/preview")}
+              className="btn-pill btn-pill-roomy btn-pill-primary flex-1 sm:flex-initial"
+            >
+              Next
+            </button>
+          </div>
+        </section>
+      )}
 
-            <div className="mt-8 grid gap-8 lg:grid-cols-2">
-              <div className="space-y-5">
-                <div>
-                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                    Envelope Style
-                  </h2>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {ENVELOPE_OPTIONS.map((env) => (
+      {/* STEP 3: PREVIEW (3D Stage + Make a Wish Wand) */}
+      {step === "preview" && (
+        <section className="surface-card rounded-3xl p-4 sm:p-8">
+          <h1 className="sr-only">Preview Your 3D Birthday Cake and Make a Wish</h1>
+
+          <CakeWishStage
+            cakeId={activeCakeId}
+            candleType={draft.candleType}
+            candleStyle={draft.candleStyle}
+            candleColor={draft.candleColor}
+            candleCount={draft.candleCount}
+            candleDigits={draft.candleDigits}
+            size="lg"
+          />
+
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
+            <button
+              type="button"
+              onClick={() => router.push("/virtual-cake/create/candles")}
+              className="btn-pill btn-pill-roomy btn-pill-outline"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/virtual-cake/create/card")}
+              className="btn-pill btn-pill-roomy btn-pill-primary flex-1 sm:flex-initial"
+            >
+              Next
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* STEP 4: CARD */}
+      {step === "card" && (
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
+          <div className="text-center">
+            <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+              Finish the card
+            </h1>
+            <p className="mx-auto mt-1.5 max-w-xl text-xs text-[#4a3629]/80 sm:mt-2 sm:text-sm">
+              Set the atmosphere, choose the paper, and write the message.
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-2">
+            {/* Left Column: Envelope, Music, Media */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                  Envelope Style
+                </h2>
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {ENVELOPE_OPTIONS.map((env) => {
+                    const active = draft.envelopeId === env.id;
+                    return (
                       <button
                         key={env.id}
                         type="button"
-                        onClick={() => setEnvelopeId(env.id)}
-                        className={`rounded-xl border p-2.5 text-center ${
-                          envelopeId === env.id
-                            ? "border-[#467444] bg-[#f4f8f2]"
+                        onClick={() =>
+                          updateDraft((prev) => ({
+                            ...prev,
+                            envelopeId: env.id,
+                          }))
+                        }
+                        className={`flex flex-col items-center rounded-xl border p-2.5 transition ${
+                          active
+                            ? "border-[#467444] bg-[#f4f8f2] ring-2 ring-[#467444]/20"
                             : "border-[#4a3629]/12 bg-[#fffcf6]"
                         }`}
                       >
                         <Image
                           src={env.closedSvg}
-                          alt={env.name}
-                          width={54}
-                          height={40}
-                          className="mx-auto h-10 w-12 object-contain"
+                          alt={`${env.name} envelope`}
+                          width={64}
+                          height={48}
+                          className="h-11 w-14 object-contain"
                         />
-                        <span className="mt-1 block text-[11px] font-semibold">
+                        <span className="mt-1.5 text-[11px] font-semibold text-[#3a2a1a]">
                           {env.name}
                         </span>
                       </button>
-                    ))}
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                    Background Music
+                  </h2>
+                  <MusicPlayer trackId={draft.musicId} compact />
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {MUSIC_TRACKS.map((track) => {
+                    const active = draft.musicId === track.id;
+                    return (
+                      <button
+                        key={track.id}
+                        type="button"
+                        onClick={() =>
+                          updateDraft((prev) => ({ ...prev, musicId: track.id }))
+                        }
+                        className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
+                          active
+                            ? "border-[#467444] bg-[#f4f8f2] text-[#467444]"
+                            : "border-[#4a3629]/12 bg-[#fffcf6] text-[#3a2a1a]"
+                        }`}
+                      >
+                        <Image
+                          src={track.iconSvg}
+                          alt=""
+                          width={18}
+                          height={18}
+                          className="h-4 w-4 shrink-0"
+                        />
+                        <span className="text-xs font-semibold truncate">
+                          {track.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Photos, YouTube & Voice Note */}
+              <div className="space-y-4 rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]">
+                      Photo Memories ({draft.photos.length}/5)
+                    </span>
+                    <label className="btn-pill btn-pill-compact btn-pill-outline cursor-pointer">
+                      <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Add Photos
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handlePhotoUpload}
+                        className="sr-only"
+                      />
+                    </label>
                   </div>
+                  {draft.photos.length > 0 && (
+                    <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                      {draft.photos.map((src, idx) => (
+                        <div key={idx} className="relative">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={src}
+                            alt={`Memory ${idx + 1}`}
+                            className="h-16 w-full rounded-lg border border-[#4a3629]/15 object-cover sm:h-14"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateDraft((prev) => ({
+                                ...prev,
+                                photos: prev.photos.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            aria-label={`Remove photo ${idx + 1}`}
+                            className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#c74f3a] text-white text-[10px]"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cake-youtube-url"
+                    className="block text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]"
+                  >
+                    YouTube Video (Free)
+                  </label>
+                  <p className="mt-0.5 text-xs text-[#4a3629]/70">
+                    One YouTube video can appear as the last page of the letter.
+                  </p>
+                  <input
+                    id="cake-youtube-url"
+                    type="url"
+                    value={draft.youtubeUrl}
+                    onChange={(e) =>
+                      updateDraft((prev) => ({
+                        ...prev,
+                        youtubeUrl: e.target.value,
+                      }))
+                    }
+                    placeholder="Paste a YouTube link"
+                    className="mt-2 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
+                  />
                 </div>
 
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                      Music Track
-                    </h2>
-                    <MusicPlayer trackId={musicId} compact />
-                  </div>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {MUSIC_TRACKS.map((t) => (
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]">
+                      Personal Voice Note
+                    </span>
+                    <div className="flex items-center gap-2">
                       <button
-                        key={t.id}
                         type="button"
-                        onClick={() => setMusicId(t.id)}
-                        className={`min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold ${
-                          musicId === t.id
-                            ? "border-[#467444] bg-[#f4f8f2] text-[#467444]"
-                            : "border-[#4a3629]/12 bg-[#fffcf6]"
+                        onClick={toggleVoiceRecord}
+                        className={`btn-pill btn-pill-compact ${
+                          recording ? "bg-[#c74f3a] text-white" : "btn-pill-outline"
                         }`}
                       >
-                        {t.name}
+                        {recording ? (
+                          <>
+                            <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                            Stop
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                            {draft.voiceNoteDataUrl ? "Re-record" : "Record"}
+                          </>
+                        )}
                       </button>
-                    ))}
+                      {draft.voiceNoteDataUrl && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateDraft((prev) => ({
+                              ...prev,
+                              voiceNoteDataUrl: "",
+                            }))
+                          }
+                          aria-label="Delete voice note"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#4a3629]/20 text-[#c74f3a]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                    Recipient
-                  </label>
-                  <input
-                    type="text"
-                    value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
-                    placeholder="Happy Birthday!"
-                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                    Birthday Wish
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Make a wish and blow out the candles!"
-                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                    Sender
-                  </label>
-                  <input
-                    type="text"
-                    value={sender}
-                    onChange={(e) => setSender(e.target.value)}
-                    placeholder="Warmest Wishes"
-                    className="mt-1 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
-                  />
+                  {voiceError && (
+                    <p className="mt-1.5 text-xs text-[#c74f3a]">{voiceError}</p>
+                  )}
+                  {draft.voiceNoteDataUrl && (
+                    <audio
+                      controls
+                      src={draft.voiceNoteDataUrl}
+                      className="mt-2 w-full"
+                    />
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 flex justify-between border-t border-[#4a3629]/10 pt-6">
-              <button
-                type="button"
-                onClick={() => setStep(3)}
-                className="btn-pill btn-pill-roomy btn-pill-outline"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep(5)}
-                className="btn-pill btn-pill-roomy btn-pill-primary"
-              >
-                Next: Share Cake
-              </button>
+            {/* Right Column: Inputs + Live Lined Paper Preview */}
+            <div className="space-y-5">
+              <div>
+                <label
+                  htmlFor="cake-recipient"
+                  className="block text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]"
+                >
+                  Recipient
+                </label>
+                <input
+                  id="cake-recipient"
+                  type="text"
+                  maxLength={80}
+                  value={draft.recipient}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      recipient: e.target.value,
+                    }))
+                  }
+                  placeholder="Beloved,"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="cake-message"
+                    className="block text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]"
+                  >
+                    Message
+                  </label>
+                  <span className="text-xs text-[#4a3629]/70">
+                    {lineCount} / 10 lines used.
+                  </span>
+                </div>
+                <textarea
+                  id="cake-message"
+                  rows={5}
+                  maxLength={1200}
+                  value={draft.message}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({
+                      ...prev,
+                      message: e.target.value,
+                    }))
+                  }
+                  placeholder="Keep it short, warm, and card-sized."
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="cake-sender"
+                  className="block text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]"
+                >
+                  Sender
+                </label>
+                <input
+                  id="cake-sender"
+                  type="text"
+                  maxLength={80}
+                  value={draft.sender}
+                  onChange={(e) =>
+                    updateDraft((prev) => ({ ...prev, sender: e.target.value }))
+                  }
+                  placeholder="Secret Admirer"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
+                />
+              </div>
+
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                  Live Preview
+                </p>
+                <div
+                  className="mt-2 min-h-[190px] rounded-2xl border border-[#4a3629]/15 bg-[#fffcf6] p-5 shadow-inner sm:min-h-[210px] sm:p-6"
+                  style={{
+                    backgroundImage: "url(/paper/paper.svg)",
+                    backgroundSize: "cover",
+                  }}
+                >
+                  <p className="font-handwriting text-2xl font-semibold text-[#3a2a1a]">
+                    {draft.recipient || "To Someone special,"}
+                  </p>
+                  <p className="mt-3 whitespace-pre-line font-handwriting text-xl leading-relaxed text-[#4a3629]">
+                    {draft.message || "Your message will appear here."}
+                  </p>
+                  <p className="mt-5 text-right font-handwriting text-2xl font-semibold text-[#467444]">
+                    {draft.sender || "With love"}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-        )}
 
-        {step === 5 && (
+          <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-3 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:mt-8 sm:rounded-none sm:bg-transparent sm:p-0 sm:pt-6 sm:backdrop-blur-none">
+            <button
+              type="button"
+              onClick={() => router.push("/virtual-cake/create/preview")}
+              className="btn-pill btn-pill-roomy btn-pill-outline"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push("/virtual-cake/create/share")}
+              className="btn-pill btn-pill-roomy btn-pill-primary flex-1 sm:flex-initial"
+            >
+              Generate
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* STEP 5: SHARE */}
+      {step === "share" && (
+        <section className="surface-card rounded-3xl p-4 sm:p-10">
           <div className="text-center">
-            <h1 className="font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
-              Your Virtual Cake is ready
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
+              Step 5 of 5
+            </p>
+            <h1 className="mt-1.5 font-display text-3xl font-semibold text-[#1f1a17] sm:mt-2 sm:text-4xl">
+              Your Virtual Cake is ready to share
             </h1>
-            <div className="mx-auto mt-6 flex max-w-xs flex-col items-center pt-6">
-              <div className="relative z-10 -mb-6 flex items-end justify-center gap-2.5">
-                {Array.from({ length: candleCount }).map((_, idx) => (
-                  <div key={idx} className="flex flex-col items-center">
-                    <span className="animate-flame mb-0.5 inline-block h-4 w-2.5 rounded-full bg-gradient-to-t from-[#fda10d] via-[#ffd166] to-white shadow-[0_0_10px_#fda10d]" />
-                    <span className="h-8 w-2 rounded-sm bg-gradient-to-b from-[#fff3d6] to-[#d8674d]" />
-                  </div>
-                ))}
-              </div>
-              <Image
-                src={activeCake.image}
-                alt={activeCake.name}
-                width={250}
-                height={210}
-                className="h-48 w-auto object-contain"
-              />
-            </div>
+          </div>
 
-            <EnvelopeCardViewer
-              envelopeId={envelopeId}
-              recipient={recipient || "Happy Birthday!"}
-              message={
-                message ||
-                "Make a wish and blow out the candles—wishing you a joyful year ahead!"
-              }
-              sender={sender || "Warmest Wishes"}
-              musicId={musicId}
+          <div className="mt-6">
+            <CakeWishStage
+              cakeId={activeCakeId}
+              candleType={draft.candleType}
+              candleStyle={draft.candleStyle}
+              candleColor={draft.candleColor}
+              candleCount={draft.candleCount}
+              candleDigits={draft.candleDigits}
+              size="md"
             />
+          </div>
 
-            <div className="mx-auto mt-8 max-w-lg rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-5">
+          <div className="mt-4">
+            <EnvelopeCardViewer
+              envelopeId={draft.envelopeId}
+              recipient={draft.recipient || "Happy Birthday!"}
+              message={
+                draft.message ||
+                "Make a wish and light the candles—wishing you a bright year ahead!"
+              }
+              sender={draft.sender || "Warmest Wishes"}
+              musicId={draft.musicId}
+              youtubeUrl={draft.youtubeUrl}
+              photos={draft.photos}
+              voiceNoteDataUrl={draft.voiceNoteDataUrl}
+            />
+          </div>
+
+          {/* Share Controls */}
+          <div
+            ref={shareBoxRef}
+            className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4 sm:mt-8 sm:p-5"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+              <div className="flex-1">
+                <label
+                  htmlFor="cake-optional-pin"
+                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]"
+                >
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Optional Privacy PIN
+                </label>
+                <input
+                  id="cake-optional-pin"
+                  type="password"
+                  maxLength={12}
+                  value={optionalPin}
+                  onChange={(e) => setOptionalPin(e.target.value)}
+                  placeholder="Leave blank for public link"
+                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
+                />
+              </div>
+
               <div className="hidden sm:block">
                 <button
                   type="button"
@@ -509,157 +1093,215 @@ export function VirtualCakeStudio() {
                   className="btn-pill btn-pill-roomy btn-pill-primary"
                 >
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {creating ? "Generating Link..." : "Create Cake Share Link"}
+                  {creating ? "Generating..." : "Create Link"}
                 </button>
               </div>
+            </div>
 
-              {shareError && (
-                <p className="mt-3 text-xs font-medium text-[#c74f3a]">
-                  {shareError}
-                </p>
-              )}
+            {shareError && (
+              <p className="mt-3 text-xs font-medium text-[#c74f3a]">
+                {shareError}
+              </p>
+            )}
 
-              {shareUrl && (
-                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            {shareUrl && (
+              <div className="mt-4 space-y-3 border-t border-[#4a3629]/10 pt-4">
+                <div className="flex flex-col gap-2 sm:flex-row">
                   <input
                     type="text"
                     readOnly
                     value={shareUrl}
-                    className="flex-1 rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2 text-sm"
+                    aria-label="Share link"
+                    className="flex-1 rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base sm:text-sm"
                   />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(shareUrl);
-                      setCopied(true);
-                      window.setTimeout(() => setCopied(false), 2000);
-                    }}
-                    className="btn-pill btn-pill-compact btn-pill-primary"
-                  >
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    {copied ? "Copied!" : "Copy"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQrOpen(true)}
-                    className="btn-pill btn-pill-compact btn-pill-outline"
-                  >
-                    <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                    QR
-                  </button>
+                  <div className="grid grid-cols-2 gap-2 sm:flex">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(shareUrl);
+                        setCopied(true);
+                        window.setTimeout(() => setCopied(false), 2000);
+                      }}
+                      className="btn-pill btn-pill-compact btn-pill-primary"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      {copied ? "Copied!" : "Copy"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQrOpen(true)}
+                      className="btn-pill btn-pill-compact btn-pill-outline"
+                    >
+                      <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                      Show QR
+                    </button>
+                  </div>
                 </div>
-              )}
 
-              {shareUrl && (
-                <div className="mt-3 space-y-3">
+                <div className="flex justify-center sm:justify-end">
                   <Link
                     href={sharePath || shareUrl.replace(/^https?:\/\/[^/]+/, "")}
-                    className="text-xs font-semibold uppercase tracking-[0.16em] text-[#467444] underline"
+                    className="inline-flex min-h-[36px] items-center text-xs font-semibold uppercase tracking-[0.16em] text-[#467444] underline underline-offset-4"
                   >
                     Open recipient view &rarr;
                   </Link>
-                  {networkShareUrl && (
-                    <div className="rounded-xl border border-[#c8a96e]/40 bg-[#fff8ea] p-3 text-left text-xs text-[#4a3629]">
-                      <p className="font-semibold text-[#3a2a1a]">
-                        Sharing from localhost to another device?
-                      </p>
-                      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-                        <input
-                          type="text"
-                          readOnly
-                          value={networkShareUrl}
-                          className="flex-1 rounded-lg border border-[#4a3629]/20 bg-white px-3 py-1.5 text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void navigator.clipboard.writeText(networkShareUrl);
-                            setCopiedLan(true);
-                            window.setTimeout(() => setCopiedLan(false), 2000);
-                          }}
-                          className="btn-pill btn-pill-compact btn-pill-primary-gold"
-                        >
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          {copiedLan ? "LAN Copied!" : "Copy LAN Link"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
                 </div>
-              )}
+
+                {networkShareUrl && (
+                  <div className="rounded-xl border border-[#c8a96e]/40 bg-[#fff8ea] p-3 text-left text-xs text-[#4a3629]">
+                    <p className="font-semibold text-[#3a2a1a]">
+                      Sharing from localhost to another device?
+                    </p>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        readOnly
+                        value={networkShareUrl}
+                        className="flex-1 rounded-lg border border-[#4a3629]/20 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(networkShareUrl);
+                          setCopiedLan(true);
+                          window.setTimeout(() => setCopiedLan(false), 2000);
+                        }}
+                        className="btn-pill btn-pill-compact btn-pill-primary-gold"
+                      >
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        {copiedLan ? "LAN Copied!" : "Copy LAN Link"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 border-t border-[#4a3629]/10 pt-5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:flex">
+              <button
+                type="button"
+                onClick={() => router.push("/virtual-cake/create/card")}
+                className="btn-pill btn-pill-compact btn-pill-outline"
+              >
+                Edit Card
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearCakeDraft();
+                  router.push("/virtual-cake/create/cake");
+                }}
+                className="btn-pill btn-pill-compact btn-pill-outline"
+              >
+                Create New
+              </button>
             </div>
 
-            {/* Sticky Mobile Generate / Share Bar */}
-            <div className="sticky bottom-0 z-30 -mx-4 mt-6 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:hidden">
-              {!shareUrl ? (
+            <button
+              type="button"
+              onClick={handleExportCakePng}
+              className="btn-pill btn-pill-compact btn-pill-outline w-full sm:w-auto"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Export PNG Keepsake
+            </button>
+          </div>
+
+          {/* Sticky Mobile Generate / Share Bar */}
+          <div className="sticky bottom-0 z-30 -mx-4 mt-6 rounded-b-3xl border-t border-[#4a3629]/12 bg-[#fffaf2]/95 px-4 py-3 backdrop-blur-md sm:hidden">
+            {!shareUrl ? (
+              <button
+                type="button"
+                onClick={handleCreateCakeLink}
+                disabled={creating}
+                className="btn-pill btn-pill-roomy btn-pill-primary w-full"
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                {creating ? "Generating Link..." : "Create Link"}
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={handleCreateCakeLink}
-                  disabled={creating}
-                  className="btn-pill btn-pill-roomy btn-pill-primary w-full"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(shareUrl);
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2000);
+                  }}
+                  className="btn-pill btn-pill-roomy btn-pill-primary"
                 >
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                  {creating ? "Generating Link..." : "Create Cake Share Link"}
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  {copied ? "Copied!" : "Copy Link"}
                 </button>
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(shareUrl);
-                      setCopied(true);
-                      window.setTimeout(() => setCopied(false), 2000);
-                    }}
-                    className="btn-pill btn-pill-roomy btn-pill-primary"
-                  >
-                    <Copy className="h-4 w-4" aria-hidden="true" />
-                    {copied ? "Copied!" : "Copy Link"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQrOpen(true)}
-                    className="btn-pill btn-pill-roomy btn-pill-outline"
-                  >
-                    <QrCode className="h-4 w-4" aria-hidden="true" />
-                    Show QR
-                  </button>
-                </div>
-              )}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setQrOpen(true)}
+                  className="btn-pill btn-pill-roomy btn-pill-outline"
+                >
+                  <QrCode className="h-4 w-4" aria-hidden="true" />
+                  Show QR
+                </button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </section>
+      )}
 
       {qrOpen && qrDataUrl && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          aria-labelledby="cake-qr-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="relative w-full max-w-sm rounded-3xl bg-[#fffaf2] p-6 text-center shadow-2xl">
+          <div className="relative w-full max-w-sm rounded-3xl border border-[#4a3629]/20 bg-[#fffaf2] p-6 text-center shadow-2xl">
             <button
               type="button"
               onClick={() => setQrOpen(false)}
               aria-label="Close QR modal"
-              className="absolute top-4 right-4 rounded-full border p-1.5"
+              className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#4a3629]/15 bg-white text-[#3a2a1a]"
             >
               <X className="h-4 w-4" />
             </button>
-            <h2 className="font-display text-2xl font-semibold">Cake QR Code</h2>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={qrDataUrl}
-              alt="Virtual cake QR code"
-              className="mx-auto mt-4 h-48 w-48"
-            />
-            <a
-              href={qrDataUrl}
-              download="virtual-cake-qr.png"
-              className="mt-4 btn-pill btn-pill-compact btn-pill-primary"
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
+              SHARE CODE
+            </p>
+            <h2
+              id="cake-qr-title"
+              className="mt-1 font-display text-2xl font-semibold text-[#1f1a17]"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download QR
-            </a>
+              Share QR
+            </h2>
+            <p className="mt-1 text-xs text-[#4a3629]/75">
+              Scan or save this code to open the MyDigibouquet link.
+            </p>
+            <div className="mt-4 inline-block rounded-2xl border border-[#4a3629]/15 bg-white p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qrDataUrl}
+                alt="Virtual cake QR code"
+                className="h-48 w-48"
+              />
+            </div>
+            <div className="mt-5 flex justify-center gap-3">
+              <a
+                href={qrDataUrl}
+                download="mydigibouquet-cake-qr.png"
+                className="btn-pill btn-pill-compact btn-pill-primary"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Download QR
+              </a>
+              <button
+                type="button"
+                onClick={() => setQrOpen(false)}
+                className="btn-pill btn-pill-compact btn-pill-outline"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

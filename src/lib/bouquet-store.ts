@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import type { StudioMode } from "@/data/bouquet-data";
+import type { CandleStyle, CandleType, StudioMode } from "@/data/bouquet-data";
 
 export interface SavedBouquet {
   slug: string;
@@ -28,12 +28,20 @@ export interface SavedCake {
   slug: string;
   kind: "cake";
   cakeId: string;
+  candleType?: CandleType;
+  candleStyle?: CandleStyle;
+  candleColor?: string;
   candleCount: number;
+  candleDigits?: string;
   recipient: string;
   message: string;
   sender: string;
   envelopeId: string;
   musicId: string;
+  youtubeUrl?: string;
+  photos?: string[];
+  voiceNoteDataUrl?: string;
+  pinHash?: string;
   createdAt: string;
 }
 

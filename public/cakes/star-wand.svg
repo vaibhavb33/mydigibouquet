@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="440" viewBox="0 0 240 440" fill="none">
+  <defs>
+    <linearGradient id="stem" x1="116.5" y1="290" x2="123.5" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A47B37"/>
+      <stop offset="0.34" stop-color="#E7CC8B"/>
+      <stop offset="0.58" stop-color="#F3E3B6"/>
+      <stop offset="1" stop-color="#B58B43"/>
+    </linearGradient>
+    <linearGradient id="gold-edge" x1="35" y1="35" x2="194" y2="202" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C49A46"/>
+      <stop offset="0.48" stop-color="#A5782D"/>
+      <stop offset="1" stop-color="#BD9447"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="72" y1="24" x2="164" y2="198" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F1D995"/>
+      <stop offset="0.34" stop-color="#D8B565"/>
+      <stop offset="0.67" stop-color="#E8CD8B"/>
+      <stop offset="1" stop-color="#CCAA5F"/>
+    </linearGradient>
+  </defs>
+  <rect x="116.5" y="157" width="7" height="265" rx="3.5" fill="url(#stem)"/>
+  <path d="M120 18 146 80 214 86 163 131 181 198 120 158 59 198 77 131 26 86 94 80Z" stroke="url(#gold-edge)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M120 18 146 80 214 86 163 131 181 198 120 158 59 198 77 131 26 86 94 80Z" stroke="url(#gold)" stroke-width="5.5" stroke-linejoin="round"/>
+</svg>

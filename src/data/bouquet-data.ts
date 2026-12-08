@@ -46,6 +46,34 @@ export interface MusicTrackItem {
   tempoMs: number;
 }
 
+export type CandleType = "classic" | "number";
+export type CandleStyle = "plain" | "spiral" | "polka" | "two-tone";
+
+export interface CandleColorOption {
+  id: string;
+  name: string;
+  hex: string;
+  accentHex: string;
+}
+
+export const CANDLE_COLORS: CandleColorOption[] = [
+  { id: "pink", name: "Pink", hex: "#f472b6", accentHex: "#fbcfe8" },
+  { id: "sky-blue", name: "Sky Blue", hex: "#38bdf8", accentHex: "#bae6fd" },
+  { id: "mint", name: "Mint", hex: "#34d399", accentHex: "#a7f3d0" },
+  { id: "lemon", name: "Lemon", hex: "#facc15", accentHex: "#fef08a" },
+  { id: "lavender", name: "Lavender", hex: "#a78bfa", accentHex: "#ddd6fe" },
+  { id: "coral", name: "Coral", hex: "#fb7185", accentHex: "#fecdd3" },
+  { id: "gold", name: "Gold", hex: "#d4a24c", accentHex: "#fde68a" },
+  { id: "white", name: "White", hex: "#f8fafc", accentHex: "#cbd5e1" },
+];
+
+export const CANDLE_STYLES: { id: CandleStyle; name: string }[] = [
+  { id: "plain", name: "Plain" },
+  { id: "spiral", name: "Spiral" },
+  { id: "polka", name: "Polka Dot" },
+  { id: "two-tone", name: "Two-Tone" },
+];
+
 export interface CakeItem {
   id: string;
   name: string;
@@ -53,6 +81,10 @@ export interface CakeItem {
   flavor: string;
   description: string;
   accent: string;
+  spongeHex: string;
+  frostingHex: string;
+  dripHex: string;
+  garnishHex: string;
 }
 
 export interface FlowerSlot {
@@ -369,6 +401,10 @@ export const VIRTUAL_CAKES: CakeItem[] = [
     flavor: "Vanilla sponge layered with whipped cream & fresh strawberries",
     description: "Light, bright, and classic for joyful birthday celebrations.",
     accent: "#d8674d",
+    spongeHex: "#f7dfb9",
+    frostingHex: "#fff7f2",
+    dripHex: "#f48fa1",
+    garnishHex: "#d93b54",
   },
   {
     id: "midnight-cocoa",
@@ -377,6 +413,10 @@ export const VIRTUAL_CAKES: CakeItem[] = [
     flavor: "Rich dark chocolate ganache with velvet cocoa crumb",
     description: "Deep, celebratory indulgence for late-night birthday wishes.",
     accent: "#5a3d31",
+    spongeHex: "#3b231b",
+    frostingHex: "#4d2f24",
+    dripHex: "#26150f",
+    garnishHex: "#8c5b43",
   },
   {
     id: "matcha",
@@ -385,6 +425,10 @@ export const VIRTUAL_CAKES: CakeItem[] = [
     flavor: "Ceremonial Uji matcha cream with delicate sponge",
     description: "Calm botanical sweetness with modern patisserie elegance.",
     accent: "#467444",
+    spongeHex: "#88ab6e",
+    frostingHex: "#d6e8c8",
+    dripHex: "#628b4d",
+    garnishHex: "#3e6935",
   },
   {
     id: "honey-gold",
@@ -393,6 +437,10 @@ export const VIRTUAL_CAKES: CakeItem[] = [
     flavor: "Wildflower honey sponge with toasted caramel glaze",
     description: "Warm golden tones crafted for milestone toasts and anniversaries.",
     accent: "#c8a96e",
+    spongeHex: "#e9be72",
+    frostingHex: "#fff5dc",
+    dripHex: "#d99d3b",
+    garnishHex: "#e2b857",
   },
   {
     id: "romance-rose",
@@ -401,6 +449,10 @@ export const VIRTUAL_CAKES: CakeItem[] = [
     flavor: "Damask rosewater buttercream with blush berry compote",
     description: "Soft floral patisserie crafted for romantic birthdays and dates.",
     accent: "#b75d72",
+    spongeHex: "#f2c6ce",
+    frostingHex: "#fce9ed",
+    dripHex: "#d97a90",
+    garnishHex: "#b8435e",
   },
 ];
 

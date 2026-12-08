@@ -13,23 +13,19 @@ const MAX_TOKEN_BYTES = 16 * 1024;
  * so shared links work statelessly across restarts and serverless instances.
  */
 export function encodeShareToken(creation: SharedCreation): string {
-  const payload: SharedCreation =
-    creation.kind === "cake"
-      ? { ...creation }
-      : {
-          ...creation,
-          // Keep URL length safe if large base64 photos/audio were attached;
-          // full media remains available when stored on the originating server.
-          photos:
-            creation.photos &&
-            JSON.stringify(creation.photos).length <= 4096
-              ? creation.photos
-              : undefined,
-          voiceNoteDataUrl:
-            creation.voiceNoteDataUrl && creation.voiceNoteDataUrl.length <= 4096
-              ? creation.voiceNoteDataUrl
-              : undefined,
-        };
+  const payload: SharedCreation = {
+    ...creation,
+    // Keep URL length safe if large base64 photos/audio were attached;
+    // full media remains available when stored on the originating server.
+    photos:
+      creation.photos && JSON.stringify(creation.photos).length <= 4096
+        ? creation.photos
+        : undefined,
+    voiceNoteDataUrl:
+      creation.voiceNoteDataUrl && creation.voiceNoteDataUrl.length <= 4096
+        ? creation.voiceNoteDataUrl
+        : undefined,
+  };
 
   const json = JSON.stringify(payload);
   const compressed = zlib.deflateRawSync(Buffer.from(json, "utf8"), {
@@ -58,12 +54,34 @@ export function decodeShareToken(
         slug: String(parsed.slug),
         kind: "cake",
         cakeId: String(parsed.cakeId || "strawberry-cream"),
+        candleType: parsed.candleType === "number" ? "number" : "classic",
+        candleStyle:
+          parsed.candleStyle === "spiral" ||
+          parsed.candleStyle === "polka" ||
+          parsed.candleStyle === "two-tone"
+            ? parsed.candleStyle
+            : "plain",
+        candleColor: String(parsed.candleColor || "pink"),
         candleCount: Math.min(12, Math.max(1, Number(parsed.candleCount) || 5)),
+        candleDigits:
+          typeof parsed.candleDigits === "string"
+            ? parsed.candleDigits.slice(0, 2)
+            : undefined,
         recipient: String(parsed.recipient || "Happy Birthday!"),
         message: String(parsed.message || ""),
         sender: String(parsed.sender || "Warmest Wishes"),
         envelopeId: String(parsed.envelopeId || "birthday"),
         musicId: String(parsed.musicId || "glow"),
+        youtubeUrl:
+          typeof parsed.youtubeUrl === "string" ? parsed.youtubeUrl : undefined,
+        photos: Array.isArray(parsed.photos)
+          ? parsed.photos.filter((p): p is string => typeof p === "string")
+          : undefined,
+        voiceNoteDataUrl:
+          typeof parsed.voiceNoteDataUrl === "string"
+            ? parsed.voiceNoteDataUrl
+            : undefined,
+        pinHash: typeof parsed.pinHash === "string" ? parsed.pinHash : undefined,
         createdAt: String(parsed.createdAt || new Date().toISOString()),
       };
       return cake;
