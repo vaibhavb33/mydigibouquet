@@ -11,12 +11,14 @@ import type { SavedBouquet, SavedCake, SharedCreation } from "@/lib/bouquet-stor
 
 export function ShareRecipientView({
   slug,
+  shareToken,
   initialLocked,
   initialSender,
   initialRecipient,
   initialCreation,
 }: {
   slug: string;
+  shareToken?: string;
   initialLocked: boolean;
   initialSender: string;
   initialRecipient: string;
@@ -38,7 +40,7 @@ export function ShareRecipientView({
       const res = await fetch(`/api/creations/${slug}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: pinInput }),
+        body: JSON.stringify({ pin: pinInput, d: shareToken }),
       });
       const data = await res.json();
       if (!res.ok) {

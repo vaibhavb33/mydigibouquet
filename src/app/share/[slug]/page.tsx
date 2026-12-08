@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCreationBySlug } from "@/lib/bouquet-store";
+import { decodeShareToken } from "@/lib/share-token";
 import { buildMetadata } from "@/lib/seo";
 import { ShareRecipientView } from "@/components/ShareRecipientView";
 
@@ -7,11 +8,14 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ d?: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const creation = getCreationBySlug(slug);
+  const { d } = await searchParams;
+  const creation = getCreationBySlug(slug) ?? decodeShareToken(d);
 
   if (!creation) {
     return buildMetadata({
@@ -40,16 +44,20 @@ export async function generateMetadata({
 
 export default async function ShareSlugPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ d?: string }>;
 }) {
   const { slug } = await params;
-  const raw = getCreationBySlug(slug);
+  const { d } = await searchParams;
+  const raw = getCreationBySlug(slug) ?? decodeShareToken(d);
 
   if (!raw) {
     return (
       <ShareRecipientView
         slug={slug}
+        shareToken={d}
         initialLocked={false}
         initialSender=""
         initialRecipient=""
@@ -68,6 +76,7 @@ export default async function ShareSlugPage({
   return (
     <ShareRecipientView
       slug={slug}
+      shareToken={d}
       initialLocked={isLocked}
       initialSender={raw.sender}
       initialRecipient={raw.recipient}

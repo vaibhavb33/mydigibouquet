@@ -40,10 +40,13 @@ export function VirtualCakeStudio() {
 
   const [creating, setCreating] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
+  const [networkShareUrl, setNetworkShareUrl] = useState("");
+  const [sharePath, setSharePath] = useState("");
   const [shareError, setShareError] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [qrOpen, setQrOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedLan, setCopiedLan] = useState(false);
 
   const activeCake =
     VIRTUAL_CAKES.find((c) => c.id === cakeId) ?? VIRTUAL_CAKES[0];
@@ -77,8 +80,14 @@ export function VirtualCakeStudio() {
             ? `${window.location.origin}${data.sharePath}`
             : data.url;
         setShareUrl(resolvedUrl);
+        setSharePath(data.sharePath || `/share/${data.slug}`);
+        setNetworkShareUrl(typeof data.networkUrl === "string" ? data.networkUrl : "");
         try {
-          const qr = await QRCode.toDataURL(resolvedUrl, {
+          const qrTarget =
+            typeof data.networkUrl === "string" && data.networkUrl
+              ? data.networkUrl
+              : resolvedUrl;
+          const qr = await QRCode.toDataURL(qrTarget, {
             width: 360,
             margin: 2,
             color: { dark: "#1f1a17", light: "#fffaf2" },
@@ -540,13 +549,40 @@ export function VirtualCakeStudio() {
               )}
 
               {shareUrl && (
-                <div className="mt-3">
+                <div className="mt-3 space-y-3">
                   <Link
-                    href={shareUrl.replace(/^https?:\/\/[^/]+/, "")}
+                    href={sharePath || shareUrl.replace(/^https?:\/\/[^/]+/, "")}
                     className="text-xs font-semibold uppercase tracking-[0.16em] text-[#467444] underline"
                   >
                     Open recipient view &rarr;
                   </Link>
+                  {networkShareUrl && (
+                    <div className="rounded-xl border border-[#c8a96e]/40 bg-[#fff8ea] p-3 text-left text-xs text-[#4a3629]">
+                      <p className="font-semibold text-[#3a2a1a]">
+                        Sharing from localhost to another device?
+                      </p>
+                      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                        <input
+                          type="text"
+                          readOnly
+                          value={networkShareUrl}
+                          className="flex-1 rounded-lg border border-[#4a3629]/20 bg-white px-3 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void navigator.clipboard.writeText(networkShareUrl);
+                            setCopiedLan(true);
+                            window.setTimeout(() => setCopiedLan(false), 2000);
+                          }}
+                          className="btn-pill btn-pill-compact btn-pill-primary-gold"
+                        >
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          {copiedLan ? "LAN Copied!" : "Copy LAN Link"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

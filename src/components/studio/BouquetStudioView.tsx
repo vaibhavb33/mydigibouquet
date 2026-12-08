@@ -132,8 +132,11 @@ function BouquetStudioInner({
   const [optionalPin, setOptionalPin] = useState("");
   const [creatingLink, setCreatingLink] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
+  const [networkShareUrl, setNetworkShareUrl] = useState("");
+  const [sharePath, setSharePath] = useState("");
   const [shareError, setShareError] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedLanLink, setCopiedLanLink] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [exportingPng, setExportingPng] = useState(false);
@@ -297,12 +300,18 @@ function BouquetStudioInner({
             ? `${window.location.origin}${data.sharePath}`
             : data.url;
         setShareUrl(resolvedUrl);
+        setSharePath(data.sharePath || `/share/${data.slug}`);
+        setNetworkShareUrl(typeof data.networkUrl === "string" ? data.networkUrl : "");
         updateDraft((prev) => ({
           ...prev,
           lastShareSlug: data.slug,
         }));
         try {
-          const qr = await QRCode.toDataURL(resolvedUrl, {
+          const qrTarget =
+            typeof data.networkUrl === "string" && data.networkUrl
+              ? data.networkUrl
+              : resolvedUrl;
+          const qr = await QRCode.toDataURL(qrTarget, {
             width: 400,
             margin: 2,
             color: { dark: "#1f1a17", light: "#fffaf2" },
@@ -1213,12 +1222,46 @@ function BouquetStudioInner({
                 </div>
                 <div className="flex justify-center sm:justify-end">
                   <Link
-                    href={shareUrl.replace(/^https?:\/\/[^/]+/, "")}
+                    href={sharePath || shareUrl.replace(/^https?:\/\/[^/]+/, "")}
                     className="inline-flex min-h-[36px] items-center text-xs font-semibold uppercase tracking-[0.16em] text-[#467444] underline underline-offset-4"
                   >
                     Open recipient view &rarr;
                   </Link>
                 </div>
+
+                {networkShareUrl && (
+                  <div className="rounded-xl border border-[#c8a96e]/40 bg-[#fff8ea] p-3 text-left text-xs text-[#4a3629]">
+                    <p className="font-semibold text-[#3a2a1a]">
+                      Sharing from localhost to another device?
+                    </p>
+                    <p className="mt-0.5 text-[#4a3629]/80">
+                      <code>localhost</code> only opens on this computer. Send
+                      this same-Wi-Fi LAN link (or QR code) to open on phones, or
+                      deploy to Vercel for a public link:
+                    </p>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        readOnly
+                        value={networkShareUrl}
+                        aria-label="LAN shareable bouquet URL"
+                        className="flex-1 rounded-lg border border-[#4a3629]/20 bg-white px-3 py-1.5 text-xs text-[#1f1a17]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(networkShareUrl);
+                          setCopiedLanLink(true);
+                          window.setTimeout(() => setCopiedLanLink(false), 2000);
+                        }}
+                        className="btn-pill btn-pill-compact btn-pill-primary-gold"
+                      >
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        {copiedLanLink ? "LAN Copied!" : "Copy LAN Link"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

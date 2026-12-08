@@ -1,3 +1,4 @@
+import os from "os";
 import { NextRequest, NextResponse } from "next/server";
 import {
   generateSlug,
@@ -5,8 +6,27 @@ import {
   saveCreation,
   type SavedBouquet,
   type SavedCake,
+  type SharedCreation,
 } from "@/lib/bouquet-store";
+import { encodeShareToken } from "@/lib/share-token";
 import { SITE_URL } from "@/lib/seo";
+
+function detectLanIp(): string | null {
+  try {
+    const nets = os.networkInterfaces();
+    for (const entries of Object.values(nets)) {
+      if (!entries) continue;
+      for (const net of entries) {
+        if (net.family === "IPv4" && !net.internal) {
+          return net.address;
+        }
+      }
+    }
+  } catch {
+    // Ignore in restricted runtimes
+  }
+  return null;
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,6 +34,7 @@ export async function POST(req: NextRequest) {
     const kind = body.kind === "cake" ? "cake" : "bouquet";
     const slug = generateSlug();
     const createdAt = new Date().toISOString();
+    let saved: SharedCreation;
 
     if (kind === "cake") {
       const cake: SavedCake = {
@@ -28,7 +49,7 @@ export async function POST(req: NextRequest) {
         musicId: String(body.musicId || "glow"),
         createdAt,
       };
-      saveCreation(cake);
+      saved = saveCreation(cake);
     } else {
       const rawBlooms = Array.isArray(body.bloomIds) ? body.bloomIds : [];
       const bloomIds = rawBlooms.map(String).slice(0, 11);
@@ -66,16 +87,29 @@ export async function POST(req: NextRequest) {
         pinHash: rawPin ? hashPin(rawPin) : undefined,
         createdAt,
       };
-      saveCreation(bouquet);
+      saved = saveCreation(bouquet);
     }
 
+    const token = encodeShareToken(saved);
     const origin = req.nextUrl.origin || SITE_URL;
-    const sharePath = `/share/${slug}`;
+    const sharePath = `/share/${slug}?d=${encodeURIComponent(token)}`;
+
+    let networkUrl: string | undefined;
+    const hostname = req.nextUrl.hostname;
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+      const lanIp = detectLanIp();
+      if (lanIp) {
+        const portPart = req.nextUrl.port ? `:${req.nextUrl.port}` : "";
+        networkUrl = `${req.nextUrl.protocol}//${lanIp}${portPart}${sharePath}`;
+      }
+    }
+
     return NextResponse.json(
       {
         slug,
         sharePath,
         url: `${origin}${sharePath}`,
+        networkUrl,
       },
       { status: 201 }
     );

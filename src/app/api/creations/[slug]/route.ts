@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCreationBySlug, hashPin } from "@/lib/bouquet-store";
+import { decodeShareToken } from "@/lib/share-token";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const item = getCreationBySlug(slug);
+  const token = req.nextUrl.searchParams.get("d");
+  const item = getCreationBySlug(slug) ?? decodeShareToken(token);
   if (!item) {
     return NextResponse.json({ error: "Creation not found." }, { status: 404 });
   }
@@ -29,13 +31,18 @@ export async function POST(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const item = getCreationBySlug(slug);
+  const body = await req.json().catch(() => ({}));
+  const token =
+    typeof body.d === "string"
+      ? body.d
+      : req.nextUrl.searchParams.get("d");
+
+  const item = getCreationBySlug(slug) ?? decodeShareToken(token);
   if (!item) {
     return NextResponse.json({ error: "Creation not found." }, { status: 404 });
   }
 
   if (item.kind === "bouquet" && item.pinHash) {
-    const body = await req.json();
     const attempt = typeof body.pin === "string" ? body.pin : "";
     if (!attempt || hashPin(attempt) !== item.pinHash) {
       return NextResponse.json({ error: "Incorrect PIN." }, { status: 403 });
