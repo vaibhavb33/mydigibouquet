@@ -42,6 +42,10 @@ export type SharedCreation = SavedBouquet | SavedCake;
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "creations.json");
 
+const globalForStore = globalThis as unknown as {
+  __digibouquetMemoryStore?: Record<string, SharedCreation>;
+};
+
 const DEFAULT_SEED: Record<string, SharedCreation> = {
   "sample-romance": {
     slug: "sample-romance",
@@ -76,30 +80,38 @@ const DEFAULT_SEED: Record<string, SharedCreation> = {
 };
 
 function ensureStoreFile(): Record<string, SharedCreation> {
+  const mem = globalForStore.__digibouquetMemoryStore ?? {};
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
     if (!fs.existsSync(DATA_FILE)) {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(DEFAULT_SEED, null, 2), "utf8");
-      return { ...DEFAULT_SEED };
+      const initial = { ...DEFAULT_SEED, ...mem };
+      fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), "utf8");
+      globalForStore.__digibouquetMemoryStore = initial;
+      return initial;
     }
     const raw = fs.readFileSync(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as Record<string, SharedCreation>;
-    return { ...DEFAULT_SEED, ...parsed };
+    const merged = { ...DEFAULT_SEED, ...parsed, ...mem };
+    globalForStore.__digibouquetMemoryStore = merged;
+    return merged;
   } catch {
-    return { ...DEFAULT_SEED };
+    const fallback = { ...DEFAULT_SEED, ...mem };
+    globalForStore.__digibouquetMemoryStore = fallback;
+    return fallback;
   }
 }
 
 function writeStoreFile(store: Record<string, SharedCreation>): void {
+  globalForStore.__digibouquetMemoryStore = store;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
     fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), "utf8");
   } catch {
-    // Graceful no-op in read-only environments
+    // Keep working via in-memory store in read-only environments
   }
 }
 

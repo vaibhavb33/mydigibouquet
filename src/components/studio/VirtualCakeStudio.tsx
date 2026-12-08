@@ -40,6 +40,7 @@ export function VirtualCakeStudio() {
 
   const [creating, setCreating] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
+  const [shareError, setShareError] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [qrOpen, setQrOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -48,6 +49,7 @@ export function VirtualCakeStudio() {
     VIRTUAL_CAKES.find((c) => c.id === cakeId) ?? VIRTUAL_CAKES[0];
 
   const handleCreateCakeLink = async () => {
+    setShareError("");
     setCreating(true);
     try {
       const res = await fetch("/api/creations", {
@@ -67,15 +69,27 @@ export function VirtualCakeStudio() {
         }),
       });
       const data = await res.json();
-      if (res.ok) {
-        setShareUrl(data.url);
-        const qr = await QRCode.toDataURL(data.url, {
-          width: 360,
-          margin: 2,
-          color: { dark: "#1f1a17", light: "#fffaf2" },
-        });
-        setQrDataUrl(qr);
+      if (!res.ok) {
+        setShareError(data.error || "Could not create cake share link.");
+      } else {
+        const resolvedUrl =
+          typeof window !== "undefined" && data.sharePath
+            ? `${window.location.origin}${data.sharePath}`
+            : data.url;
+        setShareUrl(resolvedUrl);
+        try {
+          const qr = await QRCode.toDataURL(resolvedUrl, {
+            width: 360,
+            margin: 2,
+            color: { dark: "#1f1a17", light: "#fffaf2" },
+          });
+          setQrDataUrl(qr);
+        } catch {
+          // Ignore QR failure; link still displays
+        }
       }
+    } catch {
+      setShareError("Network error while creating cake link.");
     } finally {
       setCreating(false);
     }
@@ -487,6 +501,12 @@ export function VirtualCakeStudio() {
                 <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {creating ? "Generating Link..." : "Create Cake Share Link"}
               </button>
+
+              {shareError && (
+                <p className="mt-3 text-xs font-medium text-[#c74f3a]">
+                  {shareError}
+                </p>
+              )}
 
               {shareUrl && (
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">

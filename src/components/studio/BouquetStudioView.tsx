@@ -292,13 +292,25 @@ function BouquetStudioInner({
       if (!res.ok) {
         setShareError(data.error || "Could not create share link.");
       } else {
-        setShareUrl(data.url);
-        const qr = await QRCode.toDataURL(data.url, {
-          width: 400,
-          margin: 2,
-          color: { dark: "#1f1a17", light: "#fffaf2" },
-        });
-        setQrDataUrl(qr);
+        const resolvedUrl =
+          typeof window !== "undefined" && data.sharePath
+            ? `${window.location.origin}${data.sharePath}`
+            : data.url;
+        setShareUrl(resolvedUrl);
+        updateDraft((prev) => ({
+          ...prev,
+          lastShareSlug: data.slug,
+        }));
+        try {
+          const qr = await QRCode.toDataURL(resolvedUrl, {
+            width: 400,
+            margin: 2,
+            color: { dark: "#1f1a17", light: "#fffaf2" },
+          });
+          setQrDataUrl(qr);
+        } catch {
+          // Link still succeeded even if QR preview fails
+        }
       }
     } catch {
       setShareError("Network error while creating share link.");
@@ -1053,7 +1065,6 @@ function BouquetStudioInner({
             </button>
             <button
               type="button"
-              disabled={!draft.message.trim() && !draft.recipient.trim()}
               onClick={() => router.push(`/create/${mode}/share`)}
               className={`btn-pill btn-pill-roomy flex-1 sm:flex-initial ${
                 mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
@@ -1110,38 +1121,56 @@ function BouquetStudioInner({
 
           {/* Share Controls */}
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6] p-4 sm:mt-8 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-              <div className="flex-1">
-                <label
-                  htmlFor="optional-pin"
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]"
+            {draft.bloomIds.length < 6 ? (
+              <div className="text-center space-y-3">
+                <p className="text-sm font-medium text-[#c74f3a]">
+                  Pick at least 6 blooms in Step 1 before generating a shareable
+                  link ({draft.bloomIds.length}/6 selected).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push(`/create/${mode}/flowers`)}
+                  className={`btn-pill btn-pill-roomy ${
+                    mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
+                  }`}
                 >
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  Optional Privacy PIN
-                </label>
-                <input
-                  id="optional-pin"
-                  type="password"
-                  maxLength={12}
-                  value={optionalPin}
-                  onChange={(e) => setOptionalPin(e.target.value)}
-                  placeholder="Leave blank for public link"
-                  className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
-                />
+                  Pick Flowers (Step 1)
+                </button>
               </div>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+                <div className="flex-1">
+                  <label
+                    htmlFor="optional-pin"
+                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#6d8164]"
+                  >
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    Optional Privacy PIN
+                  </label>
+                  <input
+                    id="optional-pin"
+                    type="password"
+                    maxLength={12}
+                    value={optionalPin}
+                    onChange={(e) => setOptionalPin(e.target.value)}
+                    placeholder="Leave blank for public link"
+                    className="mt-1.5 w-full rounded-xl border border-[#4a3629]/20 bg-white px-3.5 py-2.5 text-base text-[#1f1a17] focus:border-[#467444] focus:outline-none sm:text-sm"
+                  />
+                </div>
 
-              <button
-                type="button"
-                onClick={handleCreateLink}
-                disabled={creatingLink || draft.bloomIds.length < 6}
-                className={`btn-pill btn-pill-roomy w-full sm:w-auto ${
-                  mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
-                }`}
-              >
-                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                {creatingLink ? "Creating..." : "Create Link"}
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={handleCreateLink}
+                  disabled={creatingLink}
+                  className={`btn-pill btn-pill-roomy w-full sm:w-auto ${
+                    mode === "gold" ? "btn-pill-primary-gold" : "btn-pill-primary"
+                  }`}
+                >
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {creatingLink ? "Creating..." : "Create Link"}
+                </button>
+              </div>
+            )}
 
             {shareError && (
               <p className="mt-3 text-xs font-medium text-[#c74f3a]">
