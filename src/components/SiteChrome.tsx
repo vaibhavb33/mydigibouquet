@@ -209,7 +209,16 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 <span className="font-semibold text-[#467444]">mydigibouquet.com</span>
                 —made for softer digital gestures that never wilt.
               </p>
-              <p className="mt-4 text-xs text-[#4a3629]/65">
+              <p className="mt-3 text-xs text-[#4a3629]/80">
+                Contact &amp; Queries:{" "}
+                <a
+                  href="mailto:okayys07@gmail.com"
+                  className="font-semibold text-[#467444] underline underline-offset-2"
+                >
+                  okayys07@gmail.com
+                </a>
+              </p>
+              <p className="mt-2 text-xs text-[#4a3629]/65">
                 Copyright &copy; {new Date().getFullYear()} MyDigibouquet
                 (mydigibouquet.com). All rights reserved.
               </p>

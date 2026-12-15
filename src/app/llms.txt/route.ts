@@ -29,7 +29,7 @@ export function GET() {
 - [About MyDigibouquet](${SITE_URL}/about): Mission, sustainability focus, and studio principles.
 
 ## Contact
-- Support: support@mydigibouquet.com
+- Support & Inquiries: okayys07@gmail.com
 `;
 
   return new Response(body, {

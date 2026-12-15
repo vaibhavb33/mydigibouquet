@@ -91,11 +91,11 @@ export function organizationJsonLd() {
       "@type": "ImageObject",
       url: `${SITE_URL}/brand-logo.svg`,
     },
-    email: "support@mydigibouquet.com",
+    email: "okayys07@gmail.com",
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer support",
-      email: "support@mydigibouquet.com",
+      email: "okayys07@gmail.com",
       availableLanguage: ["English"],
     },
     knowsAbout: [

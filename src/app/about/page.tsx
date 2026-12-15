@@ -114,12 +114,12 @@ export default function AboutPage() {
             <Link href="/flowers" className="text-[#467444] underline">
               Floriography Guide
             </Link>
-            . Questions? Reach us at{" "}
+            . Questions or inquiries? Email us at{" "}
             <a
-              href="mailto:support@mydigibouquet.com"
+              href="mailto:okayys07@gmail.com"
               className="font-medium text-[#467444] underline"
             >
-              support@mydigibouquet.com
+              okayys07@gmail.com
             </a>
             .
           </p>

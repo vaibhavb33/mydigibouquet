@@ -38,7 +38,10 @@ export default function RefundPage() {
           Pricing &amp; Refund Policy
         </h1>
         <p className="text-sm text-[#4a3629]/75">
-          Last updated: December 2026 &middot; Support: support@mydigibouquet.com
+          Last updated: December 2026 &middot; Contact:{" "}
+          <a href="mailto:okayys07@gmail.com" className="text-[#467444] underline">
+            okayys07@gmail.com
+          </a>
         </p>
         <section className="space-y-2 text-sm leading-relaxed text-[#4a3629]/85">
           <h2 className="font-display text-2xl font-semibold text-[#1f1a17]">
@@ -59,10 +62,10 @@ export default function RefundPage() {
             For any billing, credit, or technical question regarding
             MyDigibouquet, please contact{" "}
             <a
-              href="mailto:support@mydigibouquet.com"
+              href="mailto:okayys07@gmail.com"
               className="text-[#467444] underline"
             >
-              support@mydigibouquet.com
+              okayys07@gmail.com
             </a>
             .
           </p>
