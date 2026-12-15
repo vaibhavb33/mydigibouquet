@@ -116,15 +116,31 @@ export async function POST(req: NextRequest) {
     }
 
     const token = encodeShareToken(saved);
-    const origin = req.nextUrl.origin || SITE_URL;
+    const forwardedHost = (
+      req.headers.get("x-forwarded-host") ||
+      req.headers.get("host") ||
+      ""
+    )
+      .split(",")[0]
+      .trim();
+    const forwardedProto = (
+      req.headers.get("x-forwarded-proto") ||
+      req.nextUrl.protocol.replace(":", "") ||
+      "https"
+    )
+      .split(",")[0]
+      .trim();
+    const origin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : req.nextUrl.origin || SITE_URL;
     const isShortBinary = token.startsWith("b") || token.startsWith("z");
     const pathSlug =
       token.length <= 1800 ? (isShortBinary ? token : `db-${token}`) : slug;
     const sharePath = `/s/${pathSlug}`;
 
     let networkUrl: string | undefined;
-    const hostname = req.nextUrl.hostname;
-    if (hostname === "localhost" || hostname === "127.0.0.1") {
+    const rawHostname = (forwardedHost || req.nextUrl.hostname).split(":")[0];
+    if (rawHostname === "localhost" || rawHostname === "127.0.0.1") {
       const lanIp = detectLanIp();
       if (lanIp) {
         const portPart = req.nextUrl.port ? `:${req.nextUrl.port}` : "";
