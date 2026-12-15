@@ -115,7 +115,6 @@ export async function POST(req: NextRequest) {
       saved = saveCreation(bouquet);
     }
 
-    const token = encodeShareToken(saved);
     const forwardedHost = (
       req.headers.get("x-forwarded-host") ||
       req.headers.get("host") ||
@@ -133,9 +132,19 @@ export async function POST(req: NextRequest) {
     const origin = forwardedHost
       ? `${forwardedProto}://${forwardedHost}`
       : req.nextUrl.origin || SITE_URL;
-    const isShortBinary = token.startsWith("b") || token.startsWith("z");
-    const pathSlug =
-      token.length <= 1800 ? (isShortBinary ? token : `db-${token}`) : slug;
+
+    // On VPS / local persistent disk, return ultra-short 6-character /s/<slug>.
+    // On ephemeral Vercel preview lambdas (without CREATIONS_DATA_DIR), stay stateless.
+    const isEphemeralServerless =
+      process.env.VERCEL === "1" && !process.env.CREATIONS_DATA_DIR;
+    let pathSlug = slug;
+    if (isEphemeralServerless) {
+      const token = encodeShareToken(saved);
+      const isShortBinary = token.startsWith("b") || token.startsWith("z");
+      if (token.length <= 1800) {
+        pathSlug = isShortBinary ? token : `db-${token}`;
+      }
+    }
     const sharePath = `/s/${pathSlug}`;
 
     let networkUrl: string | undefined;

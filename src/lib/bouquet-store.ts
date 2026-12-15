@@ -47,8 +47,12 @@ export interface SavedCake {
 
 export type SharedCreation = SavedBouquet | SavedCake;
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "creations.json");
+const DATA_DIR =
+  process.env.CREATIONS_DATA_DIR || path.join(process.cwd(), "data");
+const ITEMS_DIR = path.join(DATA_DIR, "items");
+const LEGACY_FILE = path.join(DATA_DIR, "creations.json");
+
+const BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 const globalForStore = globalThis as unknown as {
   __digibouquetMemoryStore?: Record<string, SharedCreation>;
@@ -87,58 +91,91 @@ const DEFAULT_SEED: Record<string, SharedCreation> = {
   },
 };
 
-function ensureStoreFile(): Record<string, SharedCreation> {
-  const mem = globalForStore.__digibouquetMemoryStore ?? {};
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (!fs.existsSync(DATA_FILE)) {
-      const initial = { ...DEFAULT_SEED, ...mem };
-      fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), "utf8");
-      globalForStore.__digibouquetMemoryStore = initial;
-      return initial;
-    }
-    const raw = fs.readFileSync(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw) as Record<string, SharedCreation>;
-    const merged = { ...DEFAULT_SEED, ...parsed, ...mem };
-    globalForStore.__digibouquetMemoryStore = merged;
-    return merged;
-  } catch {
-    const fallback = { ...DEFAULT_SEED, ...mem };
-    globalForStore.__digibouquetMemoryStore = fallback;
-    return fallback;
-  }
+function isSafeSlug(slug: string): boolean {
+  return /^[a-zA-Z0-9_-]{3,64}$/.test(slug);
 }
 
-function writeStoreFile(store: Record<string, SharedCreation>): void {
-  globalForStore.__digibouquetMemoryStore = store;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), "utf8");
-  } catch {
-    // Keep working via in-memory store in read-only environments
+function getMemoryStore(): Record<string, SharedCreation> {
+  if (!globalForStore.__digibouquetMemoryStore) {
+    globalForStore.__digibouquetMemoryStore = { ...DEFAULT_SEED };
   }
+  return globalForStore.__digibouquetMemoryStore;
 }
 
 export function hashPin(pin: string): string {
   return crypto.createHash("sha256").update(pin.trim()).digest("hex");
 }
 
-export function generateSlug(): string {
-  return crypto.randomBytes(5).toString("hex");
+export function generateSlug(length = 6): string {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const bytes = crypto.randomBytes(length);
+    let slug = "";
+    for (let i = 0; i < length; i++) {
+      slug += BASE62[bytes[i] % BASE62.length];
+    }
+    if (!getCreationBySlug(slug)) {
+      return slug;
+    }
+  }
+  return crypto.randomBytes(4).toString("hex");
 }
 
 export function saveCreation(creation: SharedCreation): SharedCreation {
-  const store = ensureStoreFile();
-  store[creation.slug] = creation;
-  writeStoreFile(store);
+  const mem = getMemoryStore();
+  mem[creation.slug] = creation;
+
+  if (isSafeSlug(creation.slug)) {
+    try {
+      fs.mkdirSync(ITEMS_DIR, { recursive: true });
+      const target = path.join(ITEMS_DIR, `${creation.slug}.json`);
+      const tmp = path.join(
+        ITEMS_DIR,
+        `.${creation.slug}.${crypto.randomBytes(3).toString("hex")}.tmp`
+      );
+      fs.writeFileSync(tmp, JSON.stringify(creation), "utf8");
+      fs.renameSync(tmp, target);
+    } catch {
+      // Keep working via in-memory store in read-only runtimes
+    }
+  }
+
   return creation;
 }
 
 export function getCreationBySlug(slug: string): SharedCreation | null {
-  const store = ensureStoreFile();
-  return store[slug] ?? null;
+  if (!isSafeSlug(slug)) return null;
+
+  const mem = getMemoryStore();
+  if (mem[slug]) return mem[slug];
+
+  if (DEFAULT_SEED[slug]) return DEFAULT_SEED[slug];
+
+  try {
+    const itemFile = path.join(ITEMS_DIR, `${slug}.json`);
+    if (fs.existsSync(itemFile)) {
+      const parsed = JSON.parse(
+        fs.readFileSync(itemFile, "utf8")
+      ) as SharedCreation;
+      mem[slug] = parsed;
+      return parsed;
+    }
+  } catch {
+    // Ignore read error and fall back to legacy store
+  }
+
+  try {
+    if (fs.existsSync(LEGACY_FILE)) {
+      const legacy = JSON.parse(
+        fs.readFileSync(LEGACY_FILE, "utf8")
+      ) as Record<string, SharedCreation>;
+      if (legacy[slug]) {
+        mem[slug] = legacy[slug];
+        return legacy[slug];
+      }
+    }
+  } catch {
+    // Ignore malformed legacy store
+  }
+
+  return null;
 }
