@@ -132,18 +132,18 @@ export function ShareRecipientView({
 
     return (
       <ShareRevealStage opened={envelopeOpened}>
-        {({ isDimmed }) => (
+        {({ isNight }) => (
           <div className="mx-auto max-w-3xl px-4 pt-3 pb-12 text-center sm:px-6">
             <p
               className={`text-[11px] font-bold uppercase tracking-[0.22em] transition-colors duration-700 ${
-                isDimmed ? "text-[#fde68a]" : "text-[#6d8164]"
+                isNight ? "text-[#fde68a]" : "text-[#6d8164]"
               }`}
             >
               FROM {cakeItem.sender} TO {cakeItem.recipient}
             </p>
             <h1
               className={`mt-2 font-script text-4xl transition-colors duration-700 sm:text-5xl ${
-                isDimmed ? "text-[#fff8ef]" : "text-[#1f1a17]"
+                isNight ? "text-[#fff8ef]" : "text-[#1f1a17]"
               }`}
             >
               Send a Virtual Birthday Cake for someone special
@@ -210,18 +210,18 @@ export function ShareRecipientView({
 
   return (
     <ShareRevealStage opened={envelopeOpened}>
-      {({ isDimmed }) => (
+      {({ isNight }) => (
         <div className="mx-auto max-w-3xl px-4 pt-3 pb-12 text-center sm:px-6">
           <p
             className={`text-[11px] font-bold uppercase tracking-[0.22em] transition-colors duration-700 ${
-              isDimmed ? "text-[#fde68a]" : "text-[#6d8164]"
+              isNight ? "text-[#fde68a]" : "text-[#6d8164]"
             }`}
           >
             FROM {bouquet.sender} TO {bouquet.recipient}
           </p>
           <h1
             className={`mt-2 font-script text-4xl transition-colors duration-700 sm:text-5xl ${
-              isDimmed ? "text-[#fff8ef]" : "text-[#1f1a17]"
+              isNight ? "text-[#fff8ef]" : "text-[#1f1a17]"
             }`}
           >
             Send a Digibouquet for someone special
@@ -229,7 +229,7 @@ export function ShareRecipientView({
 
           <div
             className={`mt-7 rounded-[2rem] border p-6 shadow-2xl transition-all duration-1000 sm:p-10 ${
-              isDimmed
+              isNight
                 ? "border-white/15 bg-[#fffcf6]/95 text-[#1f1a17]"
                 : "surface-card text-[#1f1a17]"
             }`}
