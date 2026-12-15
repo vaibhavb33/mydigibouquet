@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 export const SITE_NAME = "MyDigibouquet";
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://mydigibouquet.com";
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export interface SeoMetadataInput {
   title: string;
@@ -12,6 +14,7 @@ export interface SeoMetadataInput {
   ogImage?: string;
   ogType?: "website" | "article";
   noIndex?: boolean;
+  noFollow?: boolean;
 }
 
 export function buildMetadata({
@@ -22,6 +25,7 @@ export function buildMetadata({
   ogImage = "/hero/hero-share-bouquet.webp",
   ogType = "website",
   noIndex = false,
+  noFollow = false,
 }: SeoMetadataInput): Metadata {
   const canonicalUrl = `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   const imageUrl = ogImage.startsWith("http") ? ogImage : `${SITE_URL}${ogImage}`;
@@ -58,8 +62,8 @@ export function buildMetadata({
     robots: noIndex
       ? {
           index: false,
-          follow: false,
-          googleBot: { index: false, follow: false },
+          follow: !noFollow,
+          googleBot: { index: false, follow: !noFollow },
         }
       : {
           index: true,
@@ -79,13 +83,30 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORG_ID,
     name: SITE_NAME,
-    alternateName: "MyDigibouquet — Digital Bouquet",
+    alternateName: ["MyDigibouquet — Digital Bouquet", "Digibouquet"],
     url: SITE_URL,
-    logo: `${SITE_URL}/brand-logo.svg`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/brand-logo.svg`,
+    },
     email: "support@mydigibouquet.com",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: "support@mydigibouquet.com",
+      availableLanguage: ["English"],
+    },
+    knowsAbout: [
+      "Digital flower bouquets",
+      "Virtual flowers",
+      "Floriography and flower symbolism",
+      "Handwritten online greeting cards",
+      "Interactive 3D virtual birthday cakes",
+    ],
     description:
-      "Create and share custom digital flower bouquets, handwritten greeting cards, photo memories, and interactive virtual birthday cakes online.",
+      "MyDigibouquet (mydigibouquet.com) is a free online creative studio for composing personalized digital flower bouquets, handwritten stationery cards, photo keepsakes, and interactive 3D virtual birthday cakes.",
   };
 }
 
@@ -93,9 +114,37 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID,
     name: SITE_NAME,
-    alternateName: "Digibouquet",
+    alternateName: "MyDigibouquet Studio",
     url: SITE_URL,
+    inLanguage: "en-US",
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+export function webPageJsonLd({
+  name,
+  description,
+  path,
+  type = "WebPage",
+}: {
+  name: string;
+  description: string;
+  path: string;
+  type?: "WebPage" | "AboutPage" | "CollectionPage";
+}) {
+  const url = `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    name,
+    description,
+    url,
+    inLanguage: "en-US",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORG_ID },
   };
 }
 
@@ -109,6 +158,8 @@ export function webAppJsonLd(name: string, description: string, path: string) {
     applicationCategory: "LifestyleApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
+    isAccessibleForFree: true,
+    provider: { "@id": ORG_ID },
     offers: {
       "@type": "Offer",
       price: "0",
@@ -163,12 +214,17 @@ export function articleJsonLd({
     description,
     image: image.startsWith("http") ? image : `${SITE_URL}${image}`,
     url: `${SITE_URL}${path}`,
+    mainEntityOfPage: `${SITE_URL}${path}`,
+    inLanguage: "en-US",
+    isPartOf: { "@id": WEBSITE_ID },
     author: {
       "@type": "Organization",
+      "@id": ORG_ID,
       name: SITE_NAME,
     },
     publisher: {
       "@type": "Organization",
+      "@id": ORG_ID,
       name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
@@ -184,35 +240,35 @@ export function howToJsonLd() {
     "@type": "HowTo",
     name: "How to Create and Send a Digital Bouquet Online",
     description:
-      "Design a custom virtual flower bouquet with greenery, paper wrap, handwritten letter, music, and shareable link in four simple steps.",
+      "Design a custom virtual flower bouquet with greenery, paper wrap, handwritten letter, music, and shareable link in four simple steps on MyDigibouquet.",
     totalTime: "PT3M",
     step: [
       {
         "@type": "HowToStep",
         position: 1,
-        name: "Pick your flowers and greenery",
-        text: "Select 6 to 11 illustrated blooms such as roses, peonies, tulips, or sunflowers and pair them with Sage, Olive, Eucalyptus, or Baby's Breath foliage.",
+        name: "Pick 6 to 11 flowers and greenery",
+        text: "Select 6 to 11 illustrated blooms such as roses, peonies, tulips, lilies, orchids, or sunflowers and pair them with Sage, Olive, Eucalyptus, or Baby's Breath foliage.",
         url: `${SITE_URL}/create/color/flowers`,
       },
       {
         "@type": "HowToStep",
         position: 2,
-        name: "Shape your bouquet arrangement",
-        text: "Shuffle petal layering and try different foliage bases until the silhouette feels balanced.",
+        name: "Arrange your bouquet shape",
+        text: "Shuffle petal layering and try different foliage bases in Color or Gold monochrome until the silhouette feels balanced.",
         url: `${SITE_URL}/create/color/bouquet`,
       },
       {
         "@type": "HowToStep",
         position: 3,
-        name: "Choose wrap, envelope, and write your card",
-        text: "Select paper wrap and envelope styling, write your personal letter, and optionally add photos, YouTube video, or instrumental music.",
+        name: "Choose paper wrap, envelope, and write your card",
+        text: "Select paper wrap and envelope styling, write your personal letter, and optionally attach up to five photos, a voice note, YouTube clip, or instrumental soundtrack.",
         url: `${SITE_URL}/create/color/card`,
       },
       {
         "@type": "HowToStep",
         position: 4,
-        name: "Share your Digibouquet link or QR code",
-        text: "Generate an instant shareable link, download a QR code, or export a keepsake preview to send anywhere.",
+        name: "Share your MyDigibouquet link or QR code",
+        text: "Generate an instant unlisted share link, optional privacy PIN, PNG keepsake, or QR code to send via WhatsApp, iMessage, text, or email.",
         url: `${SITE_URL}/create/color/share`,
       },
     ],

@@ -74,10 +74,41 @@ export function VirtualCakeStudio({ step }: { step: CakeStepKey }) {
   const searchParams = useSearchParams();
   const cakeParam = searchParams.get("cake");
 
+  const ssrHeadings: Record<CakeStepKey, { h1: string; sub: string }> = {
+    cake: {
+      h1: "Choose Your Virtual Birthday Cake",
+      sub: "Pick from five interactive 3D birthday cake flavors—Strawberry Cream, Midnight Cocoa, Matcha, Honey Gold, and Romance Rose.",
+    },
+    candles: {
+      h1: "Customize Your Cake Candles",
+      sub: "Style classic striped, polka-dot, two-tone, or 0–99 number candles in eight vibrant colors.",
+    },
+    preview: {
+      h1: "Preview Your 3D Birthday Cake and Make a Wish",
+      sub: "Drag to rotate your 3D cake and tap the star wand to make a wish under the stars.",
+    },
+    card: {
+      h1: "Finish the card",
+      sub: "Choose an envelope style, write your birthday note, and add photos, background music, or a voice note.",
+    },
+    share: {
+      h1: "Your Virtual Cake is ready to share",
+      sub: "Generate a free shareable link, downloadable QR code, or PNG keepsake for your 3D virtual birthday cake.",
+    },
+  };
+
   if (!isClient) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-14 text-center text-sm text-[#4a3629]/70">
-        Preparing your 3D cake studio...
+      <div className="mx-auto max-w-4xl px-4 py-14 text-center">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
+          3D Virtual Cake Studio
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+          {ssrHeadings[step].h1}
+        </h1>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
+          {ssrHeadings[step].sub}
+        </p>
       </div>
     );
   }

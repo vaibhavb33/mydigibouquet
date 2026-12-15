@@ -48,9 +48,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "send romantic flowers online",
       "rose peony ranunculus digital bouquet",
     ],
-    metaTitle: "Romantic Digital Bouquet & Virtual Love Letter | Soft Romance",
+    metaTitle: "Romantic Digital Bouquet & Virtual Love Letter | MyDigibouquet",
     metaDescription:
-      "Send a romantic digital bouquet paired with roses, lilies, and ranunculus plus a handwritten virtual love letter. Create and share your link free online.",
+      "Send a romantic digital bouquet paired with roses, lilies, and ranunculus plus a handwritten virtual love letter on MyDigibouquet. Create and share your link free.",
     h1: "A Digibouquet for a Virtual Love Letter",
     summary:
       "Soft Romance pairs classic roses, serene lilies, and layered ranunculus with blush wrapping and a warm handwritten love note—ideal for anniversaries, quiet evenings, and heartfelt affection.",
@@ -116,9 +116,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "appreciation flower note online",
       "digital thank you card with flowers",
     ],
-    metaTitle: "Thank You Digital Bouquet — Virtual Gratitude Flowers & Card",
+    metaTitle: "Thank You & Mother's Day Digital Bouquet | MyDigibouquet",
     metaDescription:
-      "Craft a thoughtful thank you digital bouquet with carnations, anemones, and lilies. Send genuine virtual gratitude flowers with a custom note in seconds.",
+      "Craft a thoughtful thank you digital bouquet with carnations, anemones, and lilies on MyDigibouquet. Send virtual gratitude flowers with a handwritten card free.",
     h1: "A Digibouquet for a Thank-You Letter",
     summary:
       "Warm Gratitude blends steady carnations, articulate anemones, and calm lilies in kraft wrapping—crafted for thanking mentors, friends, teachers, or family members with genuine warmth.",
@@ -138,8 +138,14 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       {
         heading: "Saying thank you beyond a quick emoji",
         paragraphs: [
-          "When someone steps up for you—helping with a move, mentoring a project, or offering steady support—a generic text can feel too small. A thank you digital bouquet gives your words a dedicated frame.",
-          "Carnations carry centuries of meaning around enduring appreciation, while olive foliage adds an understated, grounded finish.",
+          "When someone steps up for you—helping with a move, mentoring a project, or cheering you on—a generic text can feel too small. A thank you digital bouquet gives your words a dedicated frame.",
+          "Carnations carry centuries of meaning around enduring appreciation and Mother's Day warmth, while olive foliage adds an understated, grounded finish.",
+        ],
+      },
+      {
+        heading: "Ideas for teachers, mentors, friends, and Mother's Day",
+        paragraphs: [
+          "Pair Warm Gratitude with acoustic guitar audio, a short voice note, or kraft paper wrapping when thanking parents, coaches, or colleagues across any distance.",
         ],
       },
     ],
@@ -181,9 +187,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "apology letter with digital flowers",
       "peace offering bouquet online",
     ],
-    metaTitle: "Apology Digital Bouquet — Sincere Sorry Flowers & Letter",
+    metaTitle: "Apology Digital Bouquet — Sincere Sorry Flowers | MyDigibouquet",
     metaDescription:
-      "Send a sincere apology digital bouquet with tulips, anemones, and white lilies. Express genuine accountability with calm virtual sorry flowers and a personal note.",
+      "Send a sincere apology digital bouquet with tulips, anemones, and white lilies on MyDigibouquet. Share calm virtual sorry flowers with an optional privacy PIN free.",
     h1: "A Digibouquet for a Sincere Letter of Apology",
     summary:
       "Quiet Apology avoids loud theatrics in favor of sincere tulips, honest anemones, and calm white lilies wrapped in soft mist paper—letting your apology speak clearly and gently.",
@@ -243,9 +249,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "happy birthday flower link",
       "sunflower peony birthday bouquet",
     ],
-    metaTitle: "Digital Birthday Bouquet — Send Virtual Birthday Flowers Free",
+    metaTitle: "Digital Birthday Bouquet — Virtual Birthday Flowers Free | MyDigibouquet",
     metaDescription:
-      "Celebrate someone's birthday with a bright digital birthday bouquet of sunflowers, peonies, and zinnias. Add a handwritten card, music, or virtual cake link free.",
+      "Celebrate with a bright digital birthday bouquet of sunflowers, peonies, and zinnias on MyDigibouquet. Add a handwritten card, music, or 3D virtual cake free.",
     h1: "A Digibouquet for a Bright Birthday Letter",
     summary:
       "Bright Birthday brings celebratory sunflowers, lush peonies, and playful zinnias together in warm sage wrapping—an instant, everlasting birthday surprise across any time zone.",
@@ -308,9 +314,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "thinking of you flowers online",
       "long distance love note",
     ],
-    metaTitle: "Miss You Digital Bouquet — Long-Distance Virtual Flowers",
+    metaTitle: "Miss You Digital Bouquet — Long-Distance Virtual Flowers | MyDigibouquet",
     metaDescription:
-      "Bridge the distance with a Gentle Miss You digital bouquet of tulips, ranunculus, and anemones. Thoughtful long-distance virtual flowers with a custom note.",
+      "Bridge the distance with a Gentle Miss You digital bouquet of tulips, ranunculus, and anemones on MyDigibouquet. Free long-distance virtual flowers via link.",
     h1: "A Digibouquet for a Thinking-of-You Letter",
     summary:
       "Gentle Miss You combines approachable tulips, dreamy ranunculus, and honest anemones in lilac wrap—built for long-distance partners, faraway siblings, and close friends.",
@@ -330,7 +336,13 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       {
         heading: "Thoughtful long-distance connection without waiting for shipping",
         paragraphs: [
-          "International flower delivery is expensive and often unreliable. A Miss You digital bouquet lets you send an instant, bespoke arrangement paired with your voice or favorite playlist track.",
+          "International flower delivery is expensive and often unreliable. A Miss You digital bouquet lets you send an instant, bespoke arrangement paired with your voice or favorite playlist track across borders and time zones.",
+        ],
+      },
+      {
+        heading: "What to write in a long-distance thinking-of-you note",
+        paragraphs: [
+          "Keep your letter grounded in one shared memory or upcoming visit—mentioning a small everyday detail alongside calm tulips and eucalyptus feels genuine without overwhelming the screen.",
         ],
       },
     ],
@@ -349,7 +361,12 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       {
         question: "Why choose a digital bouquet for a long-distance relationship?",
         answer:
-          "Digital bouquets arrive instantaneously in any country with zero delivery fees, never wilt, and include personal stationery, music, and photo memories.",
+          "Digital bouquets arrive instantaneously in any country with zero delivery fees, never wilt, and include personal stationery, music, voice notes, and photo memories.",
+      },
+      {
+        question: "How do I send a Miss You bouquet via WhatsApp or iMessage?",
+        answer:
+          "Customize Gentle Miss You in the studio, write your card, and click Create Link on Step 5 to copy your instant URL and paste it directly into WhatsApp, iMessage, or SMS.",
       },
     ],
   },
@@ -364,9 +381,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "supportive flower note online",
       "cheer up digital bouquet",
     ],
-    metaTitle: "Encouragement Digital Bouquet — Supportive Virtual Flowers",
+    metaTitle: "Encouragement & Get Well Digital Bouquet | MyDigibouquet",
     metaDescription:
-      "Send quiet strength with a Tender Encouragement digital bouquet of daisies, carnations, and lilies. Ideal for recovery, hard weeks, and supportive check-ins.",
+      "Send quiet strength with a Tender Encouragement digital bouquet of daisies, carnations, and lilies on MyDigibouquet. Thoughtful virtual flowers for hard weeks.",
     h1: "A Digibouquet for an Encouragement Letter",
     summary:
       "Tender Encouragement is for sending steadiness—pairing optimistic daisies, loyal carnations, and serene lilies so someone going through a hard week feels quietly supported.",
@@ -389,6 +406,12 @@ export const GALLERY_STYLES: GalleryStyle[] = [
           "When someone is recovering, burnt out, or navigating an uncertain chapter, forced cheerfulness can feel exhausting. Tender Encouragement balances bright daisies with grounded carnations and calm lilies.",
         ],
       },
+      {
+        heading: "Pair with a voice note for extra warmth",
+        paragraphs: [
+          "Sometimes hearing a familiar voice matters even more than reading words on a page. Record a 20-second encouraging voice clip on Step 4 alongside your handwritten note.",
+        ],
+      },
     ],
     flowerRationale: [
       { flowerId: "daisy", reason: "Adds lightness, optimism, and gentle hope." },
@@ -407,6 +430,11 @@ export const GALLERY_STYLES: GalleryStyle[] = [
         answer:
           "Daisies represent gentle hope, carnations signify steady care, and lilies bring calm tranquility—making them an ideal trio for encouragement notes.",
       },
+      {
+        question: "Is sending an encouragement bouquet completely free?",
+        answer:
+          "Yes. Every bloom, greenery option, handwritten card, voice recording, and share link on MyDigibouquet is free with no account required.",
+      },
     ],
   },
   {
@@ -420,9 +448,9 @@ export const GALLERY_STYLES: GalleryStyle[] = [
       "romantic photo memory bouquet",
       "online photobooth gift for girlfriend",
     ],
-    metaTitle: "Photo Booth Online for Your Girlfriend — Photo Memory Bouquet",
+    metaTitle: "Photo Booth Digital Bouquet for Girlfriend & Partner | MyDigibouquet",
     metaDescription:
-      "Pair up to 5 photo booth snapshots with a custom digital flower bouquet and handwritten love letter. Create a romantic photo memory gift link online free.",
+      "Pair up to 5 photo booth snapshots with a custom digital flower bouquet and handwritten love letter on MyDigibouquet. Create a romantic photo gift link free.",
     h1: "A Photo Booth Love Story Paired with Digital Flowers",
     summary:
       "Combine candid photo booth strips and favorite snapshots directly inside your digital bouquet envelope—turning everyday memories into an unforgettable romantic gift link.",
@@ -445,6 +473,12 @@ export const GALLERY_STYLES: GalleryStyle[] = [
           "Pairing photo booth strips or camera-roll snapshots with fresh digital blooms transforms a floral card into a miniature scrapbook. Your recipient opens the bouquet, reads your card, and flips through up to five personal photos.",
         ],
       },
+      {
+        heading: "Add a shared song or YouTube memory",
+        paragraphs: [
+          "On Step 4 of the Bouquet Studio, attach a built-in acoustic track or paste a YouTube song link meaningful to your relationship—ideal for anniversaries, Valentine's Day, and girlfriend birthdays.",
+        ],
+      },
     ],
     flowerRationale: [
       { flowerId: "rose", reason: "Anchors the arrangement in unmistakable romance." },
@@ -456,6 +490,11 @@ export const GALLERY_STYLES: GalleryStyle[] = [
         question: "How many photos can I add to a digital bouquet?",
         answer:
           "You can attach up to 5 personal photos directly in Step 4 of our Bouquet Studio, and they appear alongside your card in the shareable keepsake link.",
+      },
+      {
+        question: "Can I add a custom song or protect the photo bouquet with a PIN?",
+        answer:
+          "Yes. You can add a YouTube song link, record a personal voice note, and optionally lock the share link with a privacy PIN on Step 5.",
       },
     ],
   },

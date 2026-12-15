@@ -22,6 +22,7 @@ export async function generateMetadata({
       description: "Open a personalized digital flower bouquet and handwritten card.",
       path: `/share/${slug}`,
       noIndex: true,
+      noFollow: true,
     });
   }
 
@@ -34,6 +35,7 @@ export async function generateMetadata({
     description,
     path: `/share/${slug}`,
     noIndex: true,
+    noFollow: true,
     ogImage:
       creation.kind === "cake"
         ? "/cakes/strawberry-cream.png"

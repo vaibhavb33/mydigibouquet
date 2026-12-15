@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Cake, Heart, Mail, Sparkles, Sprout } from "lucide-react";
+import { ArrowRight, Cake, CheckCircle2, Heart, Mail, Sparkles, Sprout } from "lucide-react";
 import { HeroInteractiveStage } from "@/components/HeroInteractiveStage";
 import { JsonLd } from "@/components/JsonLd";
 import { GALLERY_STYLES } from "@/data/gallery-data";
@@ -12,75 +12,86 @@ import {
 } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Digital Bouquet — Create & Send Virtual Flower Bouquets Online",
+  title: "MyDigibouquet — Create & Send a Digital Bouquet Online Free",
   description:
-    "Create a beautiful Digibouquet online for free. Pick 6 to 11 flowers, choose greenery, write a handwritten card, add photos or music, and send an instant shareable link.",
+    "Create and send a free digital flower bouquet online at MyDigibouquet. Pick 6 to 11 flowers, choose greenery, write a letter with music or photos, and share a link in minutes.",
   path: "/",
   keywords: [
     "digital bouquet",
-    "create digital bouquet online",
-    "virtual flower bouquet maker",
-    "send digital flowers free",
-    "digibouquet online",
-    "virtual love letter with flowers",
+    "mydigibouquet",
+    "virtual flower bouquet maker free",
+    "send virtual flowers via link free",
+    "digital bouquet with song",
+    "send digital flowers online",
+    "virtual birthday cake online",
   ],
 });
 
 const HOME_FAQS = [
   {
+    question: "What is a digital bouquet and how does MyDigibouquet work?",
+    answer:
+      "A digital bouquet is an interactive online floral arrangement paired with a handwritten-style greeting card, optional music, photos, and a voice note. On MyDigibouquet, you design your bouquet across 5 guided steps and share an unlisted web link that unwraps smoothly in your recipient's browser.",
+  },
+  {
     question: "Is creating and sharing a Digital Bouquet free?",
     answer:
-      "Yes. You can pick blooms, arrange greenery, write a personalized letter, choose background music, attach photos or a YouTube video, and generate a shareable link or QR code completely free with no account required.",
+      "Yes. Picking blooms in Color or Gold mode, arranging greenery, writing a personalized letter, attaching background music, adding up to 5 photos, recording a voice note, designing a 3D Virtual Cake, and generating a shareable URL or QR code are 100% free with no account required.",
+  },
+  {
+    question: "How do I send virtual flowers via WhatsApp, iMessage, or text?",
+    answer:
+      "After designing your bouquet and finishing the card, click Create Link on Step 5 to copy your unique unlisted MyDigibouquet URL (or save the QR code). Paste the link into any WhatsApp chat, iMessage thread, Instagram DM, or email for instant delivery worldwide.",
   },
   {
     question: "How many flowers can I include in my virtual bouquet?",
     answer:
-      "Each Digibouquet holds between 6 and 11 blooms across 12 flower varieties—including roses, peonies, tulips, anemones, carnations, sunflowers, lilies, orchids, dahlias, ranunculus, daisies, and zinnias—in either full Color or Gold Monochrome mode.",
+      "Each bouquet holds 6 to 11 stems across 12 illustrated flower varieties—roses, peonies, tulips, anemones, carnations, lilies, sunflowers, orchids, dahlias, ranunculus, daisies, and zinnias—in either full Color or Gold Monochrome mode with four foliage bases.",
   },
   {
-    question: "Do digital bouquets expire or wilt?",
+    question: "What is the difference between a digital bouquet and real flowers?",
     answer:
-      "Never. Once you create your bouquet link, your recipient can open the envelope, replay the music, and revisit your handwritten card anytime on mobile or desktop.",
+      "Real bouquets are physical but costly, region-locked, and wilt within days. A digital bouquet arrives instantaneously across any border at zero cost, creates zero packaging or floral foam waste, supports embedded photos and voice notes, and remains openable as a lasting keepsake.",
   },
   {
-    question: "Can I add a personal message, music, or photos?",
+    question: "Can I also send an interactive virtual birthday cake?",
     answer:
-      "Yes. Step 4 of the Bouquet Studio lets you pick paper wraps, envelope styles, instrumental soundtracks, up to 5 photo memories, a browser-recorded voice note, or a YouTube link.",
+      "Yes. MyDigibouquet includes a 5-step 3D Virtual Cake Studio with five flavors, customizable Classic or 0–99 Number candles, a starry-night Make a Wish candle-lighting reveal, music, photos, and an envelope card.",
   },
 ];
 
 const HOW_IT_WORKS = [
   {
     step: "1",
-    title: "Choose your bouquet",
+    title: "Choose your blooms",
     description:
-      "Pick 6 to 11 blooms in Color or Gold, then pair them with Sage, Olive, Eucalyptus, or Baby's Breath greenery.",
+      "Pick 6 to 11 stems in Color or Gold Monochrome, then pair them with Sage, Olive, Eucalyptus, or Baby's Breath greenery.",
     image: "/how-it-works/bouquet.webp",
-    alt: "Step 1: Choosing flowers and foliage for a digital bouquet",
+    alt: "Step 1: Choosing flowers and foliage for a digital bouquet on MyDigibouquet",
   },
   {
     step: "2",
     title: "Write your letter",
     description:
-      "Select a paper wrap and envelope, then write a warm, card-sized note rendered in handwriting typography.",
+      "Select paper wrapping and an envelope style, then compose a personal card rendered on lined handwriting stationery.",
     image: "/how-it-works/letter.webp",
     alt: "Step 2: Writing a personalized card on lined stationery",
   },
   {
     step: "3",
-    title: "Add photos and voice",
+    title: "Add photos, voice & song",
     description:
-      "Attach up to five photo snapshots, a voice recording, a YouTube clip, or one of six instrumental soundtracks.",
+      "Attach up to five photo memories, a browser voice recording, a YouTube clip, or one of six calm instrumental tracks.",
     image: "/how-it-works/photos-voice.webp",
-    alt: "Step 3: Adding photo memories and voice notes to the card",
+    alt: "Step 3: Adding photo memories and voice notes to your digital flower card",
   },
   {
     step: "4",
-    title: "Share the surprise",
+    title: "Share anywhere instantly",
     description:
-      "Create an instant URL or QR code—optionally protected by a PIN—to send in any chat or text thread.",
+      "Generate an instant unlisted link or QR code—with an optional privacy PIN—ready for WhatsApp, iMessage, or email.",
     image: "/how-it-works/share.webp",
-    alt: "Step 4: Generating a shareable Digibouquet link and QR code",
+    alt: "Step 4: Generating a shareable MyDigibouquet link and QR code",
   },
 ];
 
@@ -91,8 +102,8 @@ export default function HomePage() {
     <div>
       <JsonLd
         data={webAppJsonLd(
-          "Digital Bouquet Studio",
-          "Free online interactive studio for creating custom virtual flower bouquets, greeting cards, and virtual birthday cakes.",
+          "MyDigibouquet Digital Bouquet Studio",
+          "Free online interactive studio for creating custom virtual flower bouquets, handwritten cards, photo memories, and 3D virtual birthday cakes.",
           "/"
         )}
       />
@@ -104,16 +115,16 @@ export default function HomePage() {
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
-              THOUGHTFUL VIRTUAL FLORISTRY &amp; LETTERS
+              MYDIGIBOUQUET &middot; FREE VIRTUAL FLORISTRY &amp; LETTERS
             </p>
             <h1 className="mt-2.5 font-script text-4xl leading-[1.08] text-[#1f1a17] sm:mt-3 sm:text-6xl">
               Create a Beautiful Digibouquet Online
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#4a3629]/85 sm:mt-5 sm:text-lg">
               A softer space between a quick text message and a physical gift.
-              Arrange everlasting virtual blooms, choose artisanal greenery and
-              wrapping paper, write a handwritten letter, and share an instant
-              keepsake link across any distance.
+              Arrange everlasting virtual flowers, choose artisanal greenery and
+              wrapping paper, tuck in a handwritten letter with photos or a song,
+              and share an instant link anywhere in under three minutes.
             </p>
 
             <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
@@ -121,7 +132,7 @@ export default function HomePage() {
                 href="/create/color/flowers"
                 className="btn-pill btn-pill-roomy btn-pill-primary w-full sm:w-auto"
               >
-                Start creating
+                Start creating free
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3.5">
@@ -133,11 +144,11 @@ export default function HomePage() {
                   Gold Bouquet
                 </Link>
                 <Link
-                  href="/virtual-cake"
+                  href="/virtual-cake/create/cake"
                   className="btn-pill btn-pill-roomy btn-pill-outline w-full sm:w-auto"
                 >
                   <Cake className="h-4 w-4" aria-hidden="true" />
-                  Virtual Cake
+                  3D Virtual Cake
                 </Link>
               </div>
             </div>
@@ -153,10 +164,10 @@ export default function HomePage() {
               </div>
               <div>
                 <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6d8164]">
-                  Zero Waste
+                  Zero Cost
                 </dt>
                 <dd className="mt-1 text-xs text-[#4a3629]/80">
-                  Never wilts or fades
+                  Free, no account needed
                 </dd>
               </div>
               <div>
@@ -164,7 +175,7 @@ export default function HomePage() {
                   Instant Link
                 </dt>
                 <dd className="mt-1 text-xs text-[#4a3629]/80">
-                  URL &amp; QR ready
+                  WhatsApp, SMS &amp; QR
                 </dd>
               </div>
             </dl>
@@ -191,7 +202,7 @@ export default function HomePage() {
             href="/gallery"
             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#467444] hover:underline"
           >
-            Explore all templates
+            Explore all mood templates
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -234,7 +245,7 @@ export default function HomePage() {
               FOUR SIMPLE STEPS
             </p>
             <h2 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
-              How It Works
+              How to Create and Send Virtual Flowers
             </h2>
           </div>
 
@@ -268,12 +279,103 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Digital Bouquet & When to Send */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      {/* GEO / Entity Definition + Comparison Strip */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="surface-card rounded-[2rem] p-6 sm:p-10">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
+                WHAT IS A DIGITAL BOUQUET?
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17]">
+                Everlasting flowers paired with a personal envelope
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#4a3629]/85 sm:text-base">
+                A digital bouquet is a bespoke online floral keepsake designed to
+                be opened like an animated greeting card. On{" "}
+                <strong>MyDigibouquet</strong> (mydigibouquet.com), every link
+                bundles your custom stem selection, ribboned wrapping paper,
+                handwritten message, optional photo memories, and music into a
+                single page that works on every phone and laptop.
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-[#4a3629]/85">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#467444]" aria-hidden="true" />
+                  <span>
+                    <strong>Works everywhere:</strong> Send privately via
+                    WhatsApp, iMessage, SMS, Telegram, or QR code.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#467444]" aria-hidden="true" />
+                  <span>
+                    <strong>Optional PIN lock:</strong> Protect sensitive love
+                    letters or apology notes with a custom passkey.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#467444]" aria-hidden="true" />
+                  <span>
+                    <strong>Downloadable PNG keepsakes:</strong> Export your
+                    finished arrangement or 3D birthday cake anytime.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-2xl border border-[#4a3629]/12 bg-[#fffcf6]">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-[#f3efe6] text-[#1f1a17]">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Feature</th>
+                      <th className="px-4 py-3 font-semibold text-[#467444]">
+                        MyDigibouquet
+                      </th>
+                      <th className="px-4 py-3 font-semibold text-[#4a3629]/70">
+                        Shipped Florist
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#4a3629]/10 text-[#4a3629]/85">
+                    <tr>
+                      <td className="px-4 py-2.5 font-medium">Cost</td>
+                      <td className="px-4 py-2.5 text-[#467444] font-semibold">
+                        Free (no sign-up)
+                      </td>
+                      <td className="px-4 py-2.5">$40–$120+ &amp; delivery</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2.5 font-medium">Delivery speed</td>
+                      <td className="px-4 py-2.5">Instant worldwide link</td>
+                      <td className="px-4 py-2.5">Same-day to 3 days</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2.5 font-medium">Lifespan</td>
+                      <td className="px-4 py-2.5">Never wilts or fades</td>
+                      <td className="px-4 py-2.5">5–10 days</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2.5 font-medium">Media inside</td>
+                      <td className="px-4 py-2.5">
+                        5 photos, audio, YouTube, voice note
+                      </td>
+                      <td className="px-4 py-2.5">Small printed slip</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Digital Bouquet & Occasions */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="surface-card rounded-3xl p-7 lg:col-span-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
-              WHY DIGITAL BOUQUET
+              WHY MYDIGIBOUQUET
             </p>
             <h2 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17]">
               Made for softer digital gestures.
@@ -282,22 +384,22 @@ export default function HomePage() {
               <li className="flex items-start gap-2.5">
                 <Sprout className="mt-0.5 h-4 w-4 shrink-0 text-[#467444]" aria-hidden="true" />
                 <span>
-                  <strong>Everlasting &amp; sustainable:</strong> No cut-stem
-                  waste, plastic cellophane, or missed courier windows.
+                  <strong>Everlasting &amp; sustainable:</strong> Zero floral
+                  foam, plastic cellophane, or refrigerated air miles.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#467444]" aria-hidden="true" />
                 <span>
-                  <strong>Built around your words:</strong> Handwritten
-                  stationery, optional voice notes, and a quiet envelope reveal.
+                  <strong>Built around your words:</strong> Handwritten lined
+                  stationery, custom envelopes, and unhurried unwrapping.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Heart className="mt-0.5 h-4 w-4 shrink-0 text-[#467444]" aria-hidden="true" />
                 <span>
-                  <strong>Ready in three minutes:</strong> No account needed to
-                  pick blooms and generate a mobile-friendly link.
+                  <strong>Ready in three minutes:</strong> Design and copy your
+                  link straight from your phone or desktop.
                 </span>
               </li>
             </ul>
@@ -320,14 +422,27 @@ export default function HomePage() {
           <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
             <article className="surface-card rounded-3xl p-6">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6d8164]">
-                EVERYDAY CARE
+                ROMANCE &amp; PARTNERS
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold text-[#1f1a17]">
-                For everyday affection
+                Love notes &amp; anniversaries
               </h3>
               <p className="mt-2 text-sm text-[#4a3629]/80">
-                Brighten an ordinary Tuesday with a few thoughtful stems and a
-                short note—no formal occasion required.
+                Surprise a girlfriend, boyfriend, or spouse with a{" "}
+                <Link
+                  href="/gallery/soft-romance"
+                  className="text-[#467444] underline"
+                >
+                  Soft Romance bouquet
+                </Link>{" "}
+                or add snapshots in our{" "}
+                <Link
+                  href="/gallery/photobooth-online-girlfriend"
+                  className="text-[#467444] underline"
+                >
+                  Photo Booth Love Story
+                </Link>
+                .
               </p>
             </article>
             <article className="surface-card rounded-3xl p-6">
@@ -335,11 +450,17 @@ export default function HomePage() {
                 ACROSS MILES
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold text-[#1f1a17]">
-                For long-distance closeness
+                Long-distance closeness
               </h3>
               <p className="mt-2 text-sm text-[#4a3629]/80">
-                Send across borders and time zones instantaneously with photo
-                memories and shared music inside one envelope.
+                Bridge time zones effortlessly with our{" "}
+                <Link
+                  href="/gallery/gentle-miss-you"
+                  className="text-[#467444] underline"
+                >
+                  Miss You virtual flowers
+                </Link>{" "}
+                or pair music and voice messages across borders.
               </p>
             </article>
             <article className="surface-card rounded-3xl p-6">
@@ -347,14 +468,24 @@ export default function HomePage() {
                 CELEBRATIONS
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold text-[#1f1a17]">
-                For birthdays &amp; milestones
+                Birthdays &amp; milestones
               </h3>
               <p className="mt-2 text-sm text-[#4a3629]/80">
-                Pair sunlit sunflowers and peonies with our{" "}
-                <Link href="/virtual-cake" className="text-[#467444] underline">
-                  Virtual Birthday Cake
+                Send{" "}
+                <Link
+                  href="/gallery/bright-birthday"
+                  className="text-[#467444] underline"
+                >
+                  Bright Birthday flowers
                 </Link>{" "}
-                studio for midnight wishes.
+                or customize candles in our{" "}
+                <Link
+                  href="/virtual-cake"
+                  className="text-[#467444] underline"
+                >
+                  3D Virtual Birthday Cake
+                </Link>{" "}
+                studio.
               </p>
             </article>
           </div>
@@ -370,17 +501,18 @@ export default function HomePage() {
                 STUDIO FLOW
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-[#1f1a17]">
-                Seasonal bouquet flow
+                Design your custom bouquet now
               </h2>
               <p className="mt-1 text-sm text-[#4a3629]/80">
-                Jump directly into our distraction-free 5-step bouquet composer.
+                Jump directly into our distraction-free 5-step Color or Gold
+                floral composer.
               </p>
             </div>
             <Link
-              href="/create/color/flowers"
+              href="/create"
               className="btn-pill btn-pill-compact btn-pill-primary shrink-0"
             >
-              Open Studio
+              Choose Edition
             </Link>
           </div>
 
@@ -390,11 +522,11 @@ export default function HomePage() {
                 OUR STORY
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-[#1f1a17]">
-                Editorial bouquet preview
+                About MyDigibouquet
               </h2>
               <p className="mt-1 text-sm text-[#4a3629]/80">
-                Learn how Digital Bouquet pairs floriography with slow digital
-                stationery.
+                Learn how MyDigibouquet pairs classic floriography with slow
+                digital stationery.
               </p>
             </div>
             <Link
@@ -424,9 +556,9 @@ export default function HomePage() {
               key={faq.question}
               className="surface-card group rounded-2xl p-5"
             >
-              <summary className="cursor-pointer list-none font-display text-xl font-semibold text-[#1f1a17] flex items-center justify-between gap-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-semibold text-[#1f1a17]">
                 <span>{faq.question}</span>
-                <span className="text-sm font-sans text-[#467444]">+</span>
+                <span className="font-sans text-sm text-[#467444]">+</span>
               </summary>
               <p className="mt-3 text-sm leading-relaxed text-[#4a3629]/85">
                 {faq.answer}

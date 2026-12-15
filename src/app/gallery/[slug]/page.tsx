@@ -8,7 +8,12 @@ import { BouquetCanvas } from "@/components/BouquetCanvas";
 import { JsonLd } from "@/components/JsonLd";
 import { getFlowerById, getGreeneryById, getWrapById } from "@/data/bouquet-data";
 import { GALLERY_STYLES, getGalleryStyleBySlug } from "@/data/gallery-data";
-import { articleJsonLd, buildMetadata, faqJsonLd } from "@/lib/seo";
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  buildMetadata,
+  faqJsonLd,
+} from "@/lib/seo";
 
 export function generateStaticParams() {
   return GALLERY_STYLES.map((style) => ({ slug: style.slug }));
@@ -46,6 +51,9 @@ export default async function GalleryDetailPage({
 
   const greenery = getGreeneryById(style.greeneryId);
   const wrap = getWrapById(style.wrapId);
+  const relatedStyles = GALLERY_STYLES.filter(
+    (s) => s.slug !== style.slug
+  ).slice(0, 3);
 
   return (
     <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -56,6 +64,13 @@ export default async function GalleryDetailPage({
           path: `/gallery/${style.slug}`,
           image: style.image,
         })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Gallery", path: "/gallery" },
+          { name: style.name, path: `/gallery/${style.slug}` },
+        ])}
       />
       <JsonLd data={faqJsonLd(style.faqs)} />
 
@@ -240,6 +255,48 @@ export default async function GalleryDetailPage({
           </div>
         </section>
       )}
+
+      {/* Related Gallery Moods & Helpful Links */}
+      <section className="mt-12">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-2xl font-semibold text-[#1f1a17]">
+            Related Digibouquet Templates
+          </h2>
+          <div className="flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#467444]">
+            <Link href="/flowers" className="underline underline-offset-4">
+              Flower Meanings
+            </Link>
+            <Link href="/virtual-cake" className="underline underline-offset-4">
+              3D Virtual Cake
+            </Link>
+            <Link
+              href="/gift-ideas-online"
+              className="underline underline-offset-4"
+            >
+              Gift Guide
+            </Link>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {relatedStyles.map((rel) => (
+            <Link
+              key={rel.slug}
+              href={`/gallery/${rel.slug}`}
+              className="surface-card rounded-2xl p-4 transition hover:-translate-y-0.5"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                {rel.eyebrow}
+              </p>
+              <h3 className="mt-1 font-display text-xl font-semibold text-[#1f1a17]">
+                {rel.name}
+              </h3>
+              <p className="mt-1 line-clamp-2 text-xs text-[#4a3629]/80">
+                {rel.summary}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
     </article>
   );
 }

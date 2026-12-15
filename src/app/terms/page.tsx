@@ -1,24 +1,39 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { buildMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbJsonLd, buildMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Terms of Service | Digital Bouquet",
+  title: "Terms of Service | MyDigibouquet (mydigibouquet.com)",
   description:
-    "Terms of service governing the creation and sharing of digital flower bouquets, cards, and virtual cakes on Digital Bouquet.",
+    "Terms of service governing the creation and sharing of digital flower bouquets, handwritten cards, and 3D virtual birthday cakes on MyDigibouquet.",
   path: "/terms",
-  keywords: ["digital bouquet terms of service"],
+  keywords: ["mydigibouquet terms of service", "digital bouquet terms"],
 });
 
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+      <JsonLd
+        data={webPageJsonLd({
+          name: "Terms of Service | MyDigibouquet",
+          description:
+            "Terms of service for MyDigibouquet at mydigibouquet.com.",
+          path: "/terms",
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Terms of Service", path: "/terms" },
+        ])}
+      />
       <Breadcrumbs
         items={[
           { name: "Home", path: "/" },
           { name: "Terms", path: "/terms" },
         ]}
       />
-      <div className="surface-card rounded-3xl p-7 sm:p-10 space-y-5">
+      <div className="surface-card space-y-5 rounded-3xl p-7 sm:p-10">
         <h1 className="font-display text-4xl font-semibold text-[#1f1a17]">
           Terms of Service
         </h1>
@@ -27,13 +42,14 @@ export default function TermsPage() {
         </p>
         <section className="space-y-2 text-sm leading-relaxed text-[#4a3629]/85">
           <h2 className="font-display text-2xl font-semibold text-[#1f1a17]">
-            1. Using Digital Bouquet
+            1. Using MyDigibouquet
           </h2>
           <p>
-            Digital Bouquet provides browser-based tools to compose virtual
-            flower bouquets, greeting cards, and interactive virtual birthday
-            cakes. You retain responsibility for messages, photos, links, and
-            audio recordings included in your shared creations.
+            MyDigibouquet (mydigibouquet.com) provides free browser-based tools to
+            compose virtual flower bouquets, handwritten stationery cards, and
+            interactive 3D virtual birthday cakes. You retain responsibility for
+            messages, photos, YouTube links, and audio recordings included in
+            your shared creations.
           </p>
         </section>
         <section className="space-y-2 text-sm leading-relaxed text-[#4a3629]/85">
@@ -52,7 +68,7 @@ export default function TermsPage() {
           </h2>
           <p>
             We strive to keep all studio features and shared links reliable and
-            error-free, though uninterrupted uptime cannot be guaranteed.
+            accessible, though uninterrupted uptime cannot be guaranteed.
           </p>
         </section>
       </div>

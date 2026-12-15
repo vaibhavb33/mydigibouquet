@@ -96,10 +96,44 @@ export function BouquetStudioView({
   const searchParams = useSearchParams();
   const templateSlug = searchParams.get("template");
 
+  const ssrTitles: Record<StudioStepKey, { h1: string; sub: string }> = {
+    flowers: {
+      h1: "Pick 6 to 11 blooms",
+      sub:
+        mode === "gold"
+          ? "Compose a monochrome gold botanical bouquet in Color or Gold studio—roses, peonies, tulips, lilies, and more."
+          : "Select illustrated flowers for your custom digital bouquet, then pair them with greenery, stationery wrap, music, and a shareable link.",
+    },
+    greenery: {
+      h1: "Choose your foliage",
+      sub: "Pair your blooms with Sage, Olive, Eucalyptus, or Baby's Breath greenery.",
+    },
+    bouquet: {
+      h1: "Shape your bouquet",
+      sub: "Shuffle flower placements until your virtual arrangement feels balanced.",
+    },
+    card: {
+      h1: "Finish the card",
+      sub: "Choose your paper wrap, envelope style, handwritten message, photos, music, or voice note.",
+    },
+    share: {
+      h1: "Your bouquet is ready to share",
+      sub: "Preview your digital bouquet and generate an instant share link or QR code.",
+    },
+  };
+
   if (!isClient) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[#4a3629]/70">
-        Preparing your bouquet studio...
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#6d8164]">
+          {mode === "gold" ? "Gold Monochrome Studio" : "Color Bouquet Studio"}
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-semibold text-[#1f1a17] sm:text-4xl">
+          {ssrTitles[step].h1}
+        </h1>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-[#4a3629]/80">
+          {ssrTitles[step].sub}
+        </p>
       </div>
     );
   }
