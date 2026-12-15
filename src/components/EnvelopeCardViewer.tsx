@@ -16,6 +16,7 @@ export interface EnvelopeCardViewerProps {
   photos?: string[];
   voiceNoteDataUrl?: string;
   tuckUnderBouquet?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 function extractYoutubeEmbedUrl(raw?: string): string | null {
@@ -49,91 +50,89 @@ export function EnvelopeCardViewer({
   photos = [],
   voiceNoteDataUrl,
   tuckUnderBouquet = false,
+  onOpenChange,
 }: EnvelopeCardViewerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const envelope = getEnvelopeById(envelopeId);
   const embedUrl = extractYoutubeEmbedUrl(youtubeUrl);
 
+  const toggleEnvelope = (next: boolean) => {
+    setIsOpen(next);
+    onOpenChange?.(next);
+  };
+
   return (
     <div
       className={`relative z-30 mx-auto flex w-full max-w-md flex-col items-center ${
-        tuckUnderBouquet ? "-mt-8 sm:-mt-10" : "mt-2"
+        tuckUnderBouquet ? "-mt-3 sm:-mt-5" : "mt-2"
       }`}
     >
       {/* Interactive Envelope */}
-      <div
-        className={`relative flex items-end justify-center ${
-          isOpen
-            ? "mt-3 h-[215px] w-[268px] sm:mt-4 sm:h-[260px] sm:w-[330px]"
-            : "h-[160px] w-[268px] sm:h-[185px] sm:w-[330px]"
-        }`}
-      >
-        {!isOpen ? (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="group relative flex h-full w-full items-center justify-center focus:outline-none"
-            aria-label="Open envelope to read letter"
-          >
-            <Image
-              src={envelope.closedSvg}
-              alt={`${envelope.name} closed envelope`}
-              width={290}
-              height={210}
-              className="h-auto w-[230px] transition-transform duration-300 group-hover:-translate-y-1 drop-shadow-md sm:w-[260px]"
-            />
-          </button>
-        ) : (
-          <div className="relative flex h-full w-full items-end justify-center">
-            <Image
-              src={envelope.openFrontSvg}
-              alt="Open envelope back and top flap"
-              width={290}
-              height={230}
-              className="pointer-events-none absolute bottom-0 z-0 h-auto w-[230px] sm:w-[260px]"
-            />
-
-            {/* Rising Lined Letter Preview */}
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="relative z-10 mb-12 flex h-[155px] w-[188px] flex-col justify-between overflow-hidden rounded-lg border border-[#4a3629]/15 bg-[#fffcf6] p-3.5 text-left shadow-lg transition-transform duration-300 hover:-translate-y-1 sm:mb-14 sm:h-[175px] sm:w-[210px] sm:p-4"
-              style={{
-                backgroundImage: "url(/paper/paper.svg)",
-                backgroundSize: "cover",
-              }}
-              aria-label="Open full letter modal"
-            >
-              <div>
-                <p className="font-handwriting text-base font-semibold text-[#3a2a1a] truncate sm:text-lg">
-                  {recipient || "Beloved,"}
-                </p>
-                <p className="mt-1 font-handwriting text-xs leading-snug text-[#4a3629] line-clamp-4 sm:text-sm">
-                  {message || "Sending you everlasting digital blooms."}
-                </p>
-              </div>
-              <p className="font-handwriting text-right text-sm font-semibold text-[#467444] truncate sm:text-base">
-                {sender || "Secret Admirer"}
-              </p>
-            </button>
-
-            <Image
-              src={envelope.openBackSvg}
-              alt="Open envelope front pocket"
-              width={290}
-              height={230}
-              className="pointer-events-none absolute bottom-0 z-20 h-auto w-[230px] sm:w-[260px]"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Controls */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+      {!isOpen ? (
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={() => toggleEnvelope(true)}
+          className="group relative flex w-[220px] aspect-[709/635] items-center justify-center focus:outline-none sm:w-[250px]"
+          aria-label="Open envelope to read letter"
+        >
+          <Image
+            src={envelope.closedSvg}
+            alt={`${envelope.name} closed envelope`}
+            width={709}
+            height={635}
+            className="h-full w-full object-contain drop-shadow-md transition-transform duration-300 group-hover:-translate-y-1"
+          />
+        </button>
+      ) : (
+        <div className="relative mt-2 flex min-h-[250px] w-[260px] items-end justify-center pt-6 sm:mt-4 sm:min-h-[285px] sm:w-[310px]">
+          <Image
+            src={envelope.openFrontSvg}
+            alt="Open envelope back and top flap"
+            width={709}
+            height={635}
+            className="pointer-events-none absolute bottom-0 z-0 h-auto w-[226px] sm:w-[256px]"
+          />
+
+          {/* Rising Lined Letter Preview */}
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="animate-letter-rise relative z-10 mb-14 flex h-[155px] w-[184px] flex-col justify-between overflow-hidden rounded-lg border border-[#4a3629]/15 bg-[#fffcf6] p-3.5 text-left shadow-lg transition-transform duration-300 hover:-translate-y-1 sm:mb-16 sm:h-[175px] sm:w-[208px] sm:p-4"
+            style={{
+              backgroundImage: "url(/paper/paper.svg)",
+              backgroundSize: "cover",
+            }}
+            aria-label="Open full letter modal"
+          >
+            <div>
+              <p className="font-handwriting text-base font-semibold text-[#3a2a1a] truncate sm:text-lg">
+                {recipient || "Beloved,"}
+              </p>
+              <p className="mt-1 font-handwriting text-xs leading-snug text-[#4a3629] line-clamp-4 sm:text-sm">
+                {message || "Sending you everlasting digital blooms."}
+              </p>
+            </div>
+            <p className="font-handwriting text-right text-sm font-semibold text-[#467444] truncate sm:text-base">
+              {sender || "Secret Admirer"}
+            </p>
+          </button>
+
+          <Image
+            src={envelope.openBackSvg}
+            alt="Open envelope front pocket"
+            width={709}
+            height={635}
+            className="pointer-events-none absolute bottom-0 z-20 h-auto w-[226px] sm:w-[256px]"
+          />
+        </div>
+      )}
+
+      {/* Controls */}
+      <div className="relative z-30 mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => toggleEnvelope(!isOpen)}
           className="btn-pill btn-pill-compact btn-pill-primary"
         >
           {isOpen ? (
@@ -171,7 +170,7 @@ export function EnvelopeCardViewer({
           aria-labelledby="full-letter-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
         >
-          <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#4a3629]/20 bg-[#fffaf2] p-6 shadow-2xl sm:p-8">
+          <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#4a3629]/20 bg-[#fffaf2] p-6 text-left shadow-2xl sm:p-8">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
