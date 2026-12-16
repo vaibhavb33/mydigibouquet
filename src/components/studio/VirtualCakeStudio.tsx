@@ -33,6 +33,7 @@ import {
   saveCakeDraft,
   type CakeDraft,
 } from "@/lib/cake-draft";
+import { startAudioRecorder } from "@/lib/audio-recorder";
 import { CakeStepper, type CakeStepKey } from "@/components/cake/CakeStepper";
 import { ThreeCakeCanvas } from "@/components/cake/ThreeCakeCanvas";
 import { CakeWishStage } from "@/components/cake/CakeWishStage";
@@ -147,8 +148,7 @@ function VirtualCakeStudioInner({
   // Voice recording state
   const [recording, setRecording] = useState(false);
   const [voiceError, setVoiceError] = useState("");
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
+  const recorderStopRef = useRef<(() => void) | null>(null);
   const shareBoxRef = useRef<HTMLDivElement | null>(null);
 
   const updateDraft = (updater: (prev: CakeDraft) => CakeDraft) => {
@@ -208,42 +208,28 @@ function VirtualCakeStudioInner({
 
   const toggleVoiceRecord = async () => {
     setVoiceError("");
-    if (recording && mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
+    if (recording && recorderStopRef.current) {
+      recorderStopRef.current();
+      recorderStopRef.current = null;
       setRecording(false);
       return;
     }
-    if (
-      typeof navigator === "undefined" ||
-      !navigator.mediaDevices?.getUserMedia
-    ) {
-      setVoiceError("Voice recording is not supported in this browser.");
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunksRef.current.push(ev.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        const reader = new FileReader();
-        reader.onload = () => {
-          updateDraft((prev) => ({
-            ...prev,
-            voiceNoteDataUrl: String(reader.result || ""),
-          }));
-        };
-        reader.readAsDataURL(blob);
-        stream.getTracks().forEach((t) => t.stop());
-      };
-      mediaRecorderRef.current = recorder;
-      recorder.start();
+    const session = await startAudioRecorder({
+      onRecorded: (dataUrl) => {
+        updateDraft((prev) => ({
+          ...prev,
+          voiceNoteDataUrl: dataUrl,
+        }));
+      },
+      onError: (msg) => {
+        setVoiceError(msg);
+        setRecording(false);
+        recorderStopRef.current = null;
+      },
+    });
+    if (session) {
+      recorderStopRef.current = session.stop;
       setRecording(true);
-    } catch {
-      setVoiceError("Microphone permission was denied or unavailable.");
     }
   };
 
@@ -265,11 +251,9 @@ function VirtualCakeStudioInner({
             draft.candleType === "number" ? draft.candleDigits : undefined,
           envelopeId: draft.envelopeId,
           musicId: draft.musicId,
-          recipient: draft.recipient || "Happy Birthday!",
-          message:
-            draft.message ||
-            "Make a wish and light the candles—wishing you a bright year ahead!",
-          sender: draft.sender || "Warmest Wishes",
+          recipient: draft.recipient.trim(),
+          message: draft.message.trim(),
+          sender: draft.sender.trim(),
           youtubeUrl: draft.youtubeUrl || undefined,
           photos: draft.photos,
           voiceNoteDataUrl: draft.voiceNoteDataUrl || undefined,
@@ -740,9 +724,22 @@ function VirtualCakeStudioInner({
             {/* Left Column: Envelope, Music, Media */}
             <div className="space-y-6">
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                  Envelope Style
-                </h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                    Envelope Style (Optional)
+                  </h2>
+                  {draft.envelopeId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((prev) => ({ ...prev, envelopeId: "" }))
+                      }
+                      className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#467444] underline"
+                    >
+                      No envelope
+                    </button>
+                  )}
+                </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {ENVELOPE_OPTIONS.map((env) => {
                     const active = draft.envelopeId === env.id;
@@ -750,10 +747,11 @@ function VirtualCakeStudioInner({
                       <button
                         key={env.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
                           updateDraft((prev) => ({
                             ...prev,
-                            envelopeId: env.id,
+                            envelopeId: prev.envelopeId === env.id ? "" : env.id,
                           }))
                         }
                         className={`flex flex-col items-center rounded-xl border p-2.5 transition ${
@@ -781,9 +779,22 @@ function VirtualCakeStudioInner({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                    Background Music
+                    Background Music (Optional)
                   </h2>
-                  <MusicPlayer trackId={draft.musicId} compact />
+                  <div className="flex items-center gap-2">
+                    {draft.musicId && <MusicPlayer trackId={draft.musicId} compact />}
+                    {draft.musicId && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateDraft((prev) => ({ ...prev, musicId: "" }))
+                        }
+                        className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#467444] underline"
+                      >
+                        None
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {MUSIC_TRACKS.map((track) => {
@@ -792,8 +803,12 @@ function VirtualCakeStudioInner({
                       <button
                         key={track.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
-                          updateDraft((prev) => ({ ...prev, musicId: track.id }))
+                          updateDraft((prev) => ({
+                            ...prev,
+                            musicId: prev.musicId === track.id ? "" : track.id,
+                          }))
                         }
                         className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
                           active
@@ -938,6 +953,8 @@ function VirtualCakeStudioInner({
                   {draft.voiceNoteDataUrl && (
                     <audio
                       controls
+                      preload="metadata"
+                      playsInline
                       src={draft.voiceNoteDataUrl}
                       className="mt-2 w-full"
                     />
@@ -1090,12 +1107,9 @@ function VirtualCakeStudioInner({
           <div className="mt-4">
             <EnvelopeCardViewer
               envelopeId={draft.envelopeId}
-              recipient={draft.recipient || "Happy Birthday!"}
-              message={
-                draft.message ||
-                "Make a wish and light the candles—wishing you a bright year ahead!"
-              }
-              sender={draft.sender || "Warmest Wishes"}
+              recipient={draft.recipient}
+              message={draft.message}
+              sender={draft.sender}
               musicId={draft.musicId}
               youtubeUrl={draft.youtubeUrl}
               photos={draft.photos}

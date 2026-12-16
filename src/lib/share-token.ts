@@ -26,14 +26,10 @@ function encodeCompactBinary(creation: SharedCreation): Buffer | null {
   const cleanSender = CLEAN(creation.sender);
   const cleanYt = CLEAN(creation.youtubeUrl);
 
-  const envIdx = Math.max(
-    0,
-    ENVELOPE_OPTIONS.findIndex((e) => e.id === creation.envelopeId)
-  );
-  const musicIdx = Math.max(
-    0,
-    MUSIC_TRACKS.findIndex((m) => m.id === creation.musicId)
-  );
+  const envRaw = ENVELOPE_OPTIONS.findIndex((e) => e.id === creation.envelopeId);
+  const envIdx = envRaw >= 0 ? envRaw : 7;
+  const musicRaw = MUSIC_TRACKS.findIndex((m) => m.id === creation.musicId);
+  const musicIdx = musicRaw >= 0 ? musicRaw : 7;
   const pinBuf =
     creation.pinHash && /^[a-f0-9]{64}$/i.test(creation.pinHash)
       ? Buffer.from(creation.pinHash, "hex")
@@ -50,10 +46,8 @@ function encodeCompactBinary(creation: SharedCreation): Buffer | null {
       0,
       GREENERY_OPTIONS.findIndex((g) => g.id === creation.greeneryId)
     );
-    const wrapIdx = Math.max(
-      0,
-      WRAP_OPTIONS.findIndex((w) => w.id === creation.wrapId)
-    );
+    const wrapRaw = WRAP_OPTIONS.findIndex((w) => w.id === creation.wrapId);
+    const wrapIdx = wrapRaw >= 0 ? wrapRaw : 7;
     const bloomNums = creation.bloomIds.slice(0, 11).map((id) => {
       const idx = FLOWERS.findIndex((f) => f.id === id);
       return idx >= 0 ? idx : 0;
@@ -183,12 +177,12 @@ function decodeCompactBinary(raw: Buffer): SharedCreation | null {
         greeneryId: (GREENERY_OPTIONS[greeneryIdx] ?? GREENERY_OPTIONS[0]).id,
         arrangementIndex,
         arrangementSeed,
-        wrapId: (WRAP_OPTIONS[wrapIdx] ?? WRAP_OPTIONS[0]).id,
-        envelopeId: (ENVELOPE_OPTIONS[envIdx] ?? ENVELOPE_OPTIONS[0]).id,
-        recipient: recipient || "Beloved,",
+        wrapId: WRAP_OPTIONS[wrapIdx]?.id ?? "",
+        envelopeId: ENVELOPE_OPTIONS[envIdx]?.id ?? "",
+        recipient: recipient || "",
         message: message || "",
-        sender: sender || "Secret Admirer",
-        musicId: (MUSIC_TRACKS[musicIdx] ?? MUSIC_TRACKS[0]).id,
+        sender: sender || "",
+        musicId: MUSIC_TRACKS[musicIdx]?.id ?? "",
         youtubeUrl: hasYt && yt ? yt : undefined,
         pinHash,
         createdAt: new Date().toISOString(),
@@ -238,11 +232,11 @@ function decodeCompactBinary(raw: Buffer): SharedCreation | null {
         candleColor: (CANDLE_COLORS[colorIdx] ?? CANDLE_COLORS[0]).id,
         candleCount,
         candleDigits: isNumber ? digits : undefined,
-        recipient: recipient || "Happy Birthday!",
+        recipient: recipient || "",
         message: message || "",
-        sender: sender || "Warmest Wishes",
-        envelopeId: (ENVELOPE_OPTIONS[envIdx] ?? ENVELOPE_OPTIONS[0]).id,
-        musicId: (MUSIC_TRACKS[musicIdx] ?? MUSIC_TRACKS[0]).id,
+        sender: sender || "",
+        envelopeId: ENVELOPE_OPTIONS[envIdx]?.id ?? "",
+        musicId: MUSIC_TRACKS[musicIdx]?.id ?? "",
         youtubeUrl: hasYt && yt ? yt : undefined,
         pinHash,
         createdAt: new Date().toISOString(),

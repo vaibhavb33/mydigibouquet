@@ -5,7 +5,7 @@ import {
   ARRANGEMENT_PRESETS,
   getFlowerById,
   getGreeneryById,
-  getWrapById,
+  WRAP_OPTIONS,
   type StudioMode,
 } from "@/data/bouquet-data";
 
@@ -36,7 +36,7 @@ export function BouquetCanvas({
   mode,
   bloomIds,
   greeneryId,
-  wrapId = "blush",
+  wrapId = "",
   arrangementIndex = 0,
   arrangementSeed = 0,
   showWrap = true,
@@ -44,7 +44,7 @@ export function BouquetCanvas({
   className = "",
 }: BouquetCanvasProps) {
   const greenery = getGreeneryById(greeneryId);
-  const wrap = getWrapById(wrapId);
+  const wrap = wrapId ? WRAP_OPTIONS.find((w) => w.id === wrapId) : undefined;
   const preset =
     ARRANGEMENT_PRESETS[arrangementIndex % ARRANGEMENT_PRESETS.length];
 
@@ -74,7 +74,7 @@ export function BouquetCanvas({
       aria-label={`Custom ${mode} digital bouquet with ${bloomIds.length} blooms and ${greenery.name} greenery`}
     >
       {/* Paper Wrap Layer */}
-      {showWrap && (
+      {showWrap && wrap && (
         <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
           <Image
             src={wrap.image}

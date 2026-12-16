@@ -139,7 +139,13 @@ export function ShareRecipientView({
                 isNight ? "text-[#fde68a]" : "text-[#6d8164]"
               }`}
             >
-              FROM {cakeItem.sender} TO {cakeItem.recipient}
+              {cakeItem.sender && cakeItem.recipient
+                ? `FROM ${cakeItem.sender} TO ${cakeItem.recipient}`
+                : cakeItem.recipient
+                ? `FOR ${cakeItem.recipient}`
+                : cakeItem.sender
+                ? `FROM ${cakeItem.sender}`
+                : "A VIRTUAL BIRTHDAY CAKE SURPRISE"}
             </p>
             <h1
               className={`mt-2 font-script text-4xl transition-colors duration-700 sm:text-5xl ${
@@ -217,7 +223,13 @@ export function ShareRecipientView({
               isNight ? "text-[#fde68a]" : "text-[#6d8164]"
             }`}
           >
-            FROM {bouquet.sender} TO {bouquet.recipient}
+            {bouquet.sender && bouquet.recipient
+              ? `FROM ${bouquet.sender} TO ${bouquet.recipient}`
+              : bouquet.recipient
+              ? `FOR ${bouquet.recipient}`
+              : bouquet.sender
+              ? `FROM ${bouquet.sender}`
+              : "A MYDIGIBOUQUET SURPRISE"}
           </p>
           <h1
             className={`mt-2 font-script text-4xl transition-colors duration-700 sm:text-5xl ${

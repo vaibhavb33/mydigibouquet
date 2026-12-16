@@ -28,7 +28,6 @@ import {
   FLOWERS,
   getFlowerById,
   getGreeneryById,
-  getWrapById,
   GREENERY_OPTIONS,
   MUSIC_TRACKS,
   type StudioMode,
@@ -40,6 +39,7 @@ import {
   saveDraft,
   type BouquetDraft,
 } from "@/lib/studio-draft";
+import { startAudioRecorder } from "@/lib/audio-recorder";
 import { BouquetCanvas } from "@/components/BouquetCanvas";
 import { EnvelopeCardViewer } from "@/components/EnvelopeCardViewer";
 import { MusicPlayer } from "@/components/MusicPlayer";
@@ -178,8 +178,7 @@ function BouquetStudioInner({
   // Voice recording state
   const [recording, setRecording] = useState(false);
   const [voiceError, setVoiceError] = useState("");
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
+  const recorderStopRef = useRef<(() => void) | null>(null);
   const shareBoxRef = useRef<HTMLDivElement | null>(null);
 
   const updateDraft = (updater: (prev: BouquetDraft) => BouquetDraft) => {
@@ -260,41 +259,29 @@ function BouquetStudioInner({
 
   const toggleVoiceRecord = async () => {
     setVoiceError("");
-    if (recording && mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
+    if (recording && recorderStopRef.current) {
+      recorderStopRef.current();
+      recorderStopRef.current = null;
       setRecording(false);
       return;
     }
 
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setVoiceError("Voice recording is not supported in this browser.");
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunksRef.current.push(ev.data);
-      };
-      recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        const reader = new FileReader();
-        reader.onload = () => {
-          updateDraft((prev) => ({
-            ...prev,
-            voiceNoteDataUrl: String(reader.result || ""),
-          }));
-        };
-        reader.readAsDataURL(blob);
-        stream.getTracks().forEach((t) => t.stop());
-      };
-      mediaRecorderRef.current = recorder;
-      recorder.start();
+    const session = await startAudioRecorder({
+      onRecorded: (dataUrl) => {
+        updateDraft((prev) => ({
+          ...prev,
+          voiceNoteDataUrl: dataUrl,
+        }));
+      },
+      onError: (msg) => {
+        setVoiceError(msg);
+        setRecording(false);
+        recorderStopRef.current = null;
+      },
+    });
+    if (session) {
+      recorderStopRef.current = session.stop;
       setRecording(true);
-    } catch {
-      setVoiceError("Microphone permission was denied or unavailable.");
     }
   };
 
@@ -314,11 +301,9 @@ function BouquetStudioInner({
           arrangementSeed: draft.arrangementSeed,
           wrapId: draft.wrapId,
           envelopeId: draft.envelopeId,
-          recipient: draft.recipient || "Beloved,",
-          message:
-            draft.message ||
-            "Sending you these everlasting digital blooms and warm wishes.",
-          sender: draft.sender || "Secret Admirer",
+          recipient: draft.recipient.trim(),
+          message: draft.message.trim(),
+          sender: draft.sender.trim(),
           musicId: draft.musicId,
           youtubeUrl: draft.youtubeUrl || undefined,
           photos: draft.photos,
@@ -381,14 +366,18 @@ function BouquetStudioInner({
       ctx.fillStyle = "#edede9";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const wrap = getWrapById(draft.wrapId);
+      const wrap = draft.wrapId
+        ? WRAP_OPTIONS.find((w) => w.id === draft.wrapId)
+        : undefined;
       const greenery = getGreeneryById(draft.greeneryId);
 
-      try {
-        const wrapImg = await loadHtmlImage(wrap.image);
-        ctx.drawImage(wrapImg, 70, 30, 760, 840);
-      } catch {
-        // Ignore if wrap fails
+      if (wrap) {
+        try {
+          const wrapImg = await loadHtmlImage(wrap.image);
+          ctx.drawImage(wrapImg, 70, 30, 760, 840);
+        } catch {
+          // Ignore if wrap fails
+        }
       }
 
       try {
@@ -761,9 +750,20 @@ function BouquetStudioInner({
             <div className="space-y-6">
               {/* Wrap style */}
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                  1. Paper Wrap Style
-                </h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                    1. Paper Wrap Style (Optional)
+                  </h2>
+                  {draft.wrapId && (
+                    <button
+                      type="button"
+                      onClick={() => updateDraft((prev) => ({ ...prev, wrapId: "" }))}
+                      className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#467444] underline"
+                    >
+                      No wrap
+                    </button>
+                  )}
+                </div>
                 <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                   {WRAP_OPTIONS.map((w) => {
                     const active = draft.wrapId === w.id;
@@ -771,8 +771,12 @@ function BouquetStudioInner({
                       <button
                         key={w.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
-                          updateDraft((prev) => ({ ...prev, wrapId: w.id }))
+                          updateDraft((prev) => ({
+                            ...prev,
+                            wrapId: prev.wrapId === w.id ? "" : w.id,
+                          }))
                         }
                         className={`flex flex-col items-center rounded-xl border p-2.5 transition ${
                           active
@@ -798,9 +802,22 @@ function BouquetStudioInner({
 
               {/* Envelope style */}
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                  2. Envelope Style
-                </h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
+                    2. Envelope Style (Optional)
+                  </h2>
+                  {draft.envelopeId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateDraft((prev) => ({ ...prev, envelopeId: "" }))
+                      }
+                      className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#467444] underline"
+                    >
+                      No envelope
+                    </button>
+                  )}
+                </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {ENVELOPE_OPTIONS.map((env) => {
                     const active = draft.envelopeId === env.id;
@@ -808,10 +825,11 @@ function BouquetStudioInner({
                       <button
                         key={env.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
                           updateDraft((prev) => ({
                             ...prev,
-                            envelopeId: env.id,
+                            envelopeId: prev.envelopeId === env.id ? "" : env.id,
                           }))
                         }
                         className={`flex flex-col items-center rounded-xl border p-2.5 transition ${
@@ -840,9 +858,22 @@ function BouquetStudioInner({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#6d8164]">
-                    3. Background Music
+                    3. Background Music (Optional)
                   </h2>
-                  <MusicPlayer trackId={draft.musicId} compact />
+                  <div className="flex items-center gap-2">
+                    {draft.musicId && <MusicPlayer trackId={draft.musicId} compact />}
+                    {draft.musicId && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateDraft((prev) => ({ ...prev, musicId: "" }))
+                        }
+                        className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#467444] underline"
+                      >
+                        None
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {MUSIC_TRACKS.map((track) => {
@@ -851,8 +882,12 @@ function BouquetStudioInner({
                       <button
                         key={track.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() =>
-                          updateDraft((prev) => ({ ...prev, musicId: track.id }))
+                          updateDraft((prev) => ({
+                            ...prev,
+                            musicId: prev.musicId === track.id ? "" : track.id,
+                          }))
                         }
                         className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
                           active
@@ -997,6 +1032,8 @@ function BouquetStudioInner({
                   {draft.voiceNoteDataUrl && (
                     <audio
                       controls
+                      preload="metadata"
+                      playsInline
                       src={draft.voiceNoteDataUrl}
                       className="mt-2 w-full"
                     />
@@ -1156,12 +1193,9 @@ function BouquetStudioInner({
 
             <EnvelopeCardViewer
               envelopeId={draft.envelopeId}
-              recipient={draft.recipient || "Beloved,"}
-              message={
-                draft.message ||
-                "Sending you these everlasting digital blooms and warm wishes."
-              }
-              sender={draft.sender || "Secret Admirer"}
+              recipient={draft.recipient}
+              message={draft.message}
+              sender={draft.sender}
               musicId={draft.musicId}
               youtubeUrl={draft.youtubeUrl}
               photos={draft.photos}

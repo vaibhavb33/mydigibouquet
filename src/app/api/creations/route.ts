@@ -55,11 +55,14 @@ export async function POST(req: NextRequest) {
           typeof body.candleDigits === "string"
             ? body.candleDigits.replace(/\D/g, "").slice(0, 2)
             : undefined,
-        recipient: String(body.recipient || "Happy Birthday!").slice(0, 80),
-        message: String(body.message || "").slice(0, 1500),
-        sender: String(body.sender || "Warmest Wishes").slice(0, 80),
-        envelopeId: String(body.envelopeId || "birthday"),
-        musicId: String(body.musicId || "glow"),
+        recipient:
+          typeof body.recipient === "string" ? body.recipient.slice(0, 80) : "",
+        message:
+          typeof body.message === "string" ? body.message.slice(0, 1500) : "",
+        sender: typeof body.sender === "string" ? body.sender.slice(0, 80) : "",
+        envelopeId:
+          typeof body.envelopeId === "string" ? body.envelopeId : "",
+        musicId: typeof body.musicId === "string" ? body.musicId : "",
         youtubeUrl:
           typeof body.youtubeUrl === "string"
             ? body.youtubeUrl.slice(0, 200)
@@ -94,12 +97,14 @@ export async function POST(req: NextRequest) {
         greeneryId: String(body.greeneryId || "sage"),
         arrangementIndex: Number(body.arrangementIndex) || 0,
         arrangementSeed: Number(body.arrangementSeed) || 0,
-        wrapId: String(body.wrapId || "blush"),
-        envelopeId: String(body.envelopeId || "signature-note"),
-        recipient: String(body.recipient || "Beloved,").slice(0, 80),
-        message: String(body.message || "").slice(0, 1500),
-        sender: String(body.sender || "Secret Admirer").slice(0, 80),
-        musicId: String(body.musicId || "melancholy"),
+        wrapId: typeof body.wrapId === "string" ? body.wrapId : "",
+        envelopeId: typeof body.envelopeId === "string" ? body.envelopeId : "",
+        recipient:
+          typeof body.recipient === "string" ? body.recipient.slice(0, 80) : "",
+        message:
+          typeof body.message === "string" ? body.message.slice(0, 1500) : "",
+        sender: typeof body.sender === "string" ? body.sender.slice(0, 80) : "",
+        musicId: typeof body.musicId === "string" ? body.musicId : "",
         youtubeUrl:
           typeof body.youtubeUrl === "string" ? body.youtubeUrl.slice(0, 200) : undefined,
         photos: Array.isArray(body.photos)
